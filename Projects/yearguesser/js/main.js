@@ -8,7 +8,8 @@ const LAST_YEAR = new Date().getFullYear();
 const START_TIMEOUT_MS = 6000; // no playback by then → retry from EARLY_START, then offer a manual play button
 const STALL_MS = 5000;         // mid-song buffering longer than this → jump back
 const EARLY_START = 20;        // YouTube limits some browsers to the first minute of a video
-const COVER_MS = 3300;         // keep the cover up until YouTube's start-of-video controls fade
+const COVER_MS = 3300;         // how long YouTube's start-of-video controls take to fade
+const IDLE_MS = 60000;         // stop a preloaded song nobody has asked for after this long
 const DAILY_EPOCH = Date.UTC(2026, 0, 1);
 
 const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -28,11 +29,9 @@ let queue = [];        // songs still to play; extras stand in for videos that w
 let results = [];      // [{ id, guess, points }]
 let song = null;
 let phase = 'start';   // 'start' | 'loading' | 'guessing' | 'reveal' | 'end'
-let player = null;
-let playerReady = false;
+let prepared = {};     // games built ahead of time so their first song can preload
 let startTimer = null;
 let stallTimer = null;
-let coverTimer = null;
 let confetti = null;
 
 // ─── Storage (optional: the game works without it) ───────────────────────────
@@ -108,28 +107,46 @@ function rememberSong(id) {
     store.set('recent', [...recent, id].slice(-Math.floor(SONGS.length * 0.6)));
 }
 
-// ─── YouTube player ──────────────────────────────────────────────────────────
+// ─── YouTube players ─────────────────────────────────────────────────────────
+// Two players take turns. One is on screen; the other loads the next song muted
+// underneath, so by the time it's needed YouTube's opening controls have faded
+// and the picture can appear straight away.
+
+const decks = ['deckA', 'deckB'].map(id => ({
+    box: $(id),
+    player: null,
+    ready: false,
+    song: null,
+    queue: null,      // the game this song belongs to
+    started: false,   // has played at least a moment
+    warm: false,      // controls have faded; safe to show
+    warmTimer: null,
+    idleTimer: null,
+}));
+let active = null;
 
 window.onYouTubeIframeAPIReady = () => {
-    player = new YT.Player('player', {
-        width: '100%',
-        height: '100%',
-        videoId: dailyQueue(dayNumber())[0].id,
-        playerVars: {
-            controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1,
-            iv_load_policy: 3, cc_load_policy: 0, origin: location.origin,
-        },
-        events: {
-            onReady() {
-                playerReady = true;
-                applyVolume();
-                player.getIframe().tabIndex = -1;
-                if (phase === 'loading') playSong();
+    decks.forEach(deck => {
+        deck.player = new YT.Player(deck.box.firstElementChild, {
+            width: '100%',
+            height: '100%',
+            videoId: (deck.song || SONGS[0]).id,
+            playerVars: {
+                controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1,
+                iv_load_policy: 3, cc_load_policy: 0, origin: location.origin,
             },
-            onStateChange: ({ data }) => onPlayerState(data),
-            onError: () => { if (song) swapSong(); },
-            onAutoplayBlocked: () => { if (phase !== 'start') offerManualPlay(); },
-        },
+            events: {
+                onReady() {
+                    deck.ready = true;
+                    deck.player.getIframe().tabIndex = -1;
+                    if (deck === active && phase === 'loading') playSong();
+                    else if (deck.song) loadDeck(deck);
+                },
+                onStateChange: ({ data }) => onDeckState(deck, data),
+                onError: () => onDeckError(deck),
+                onAutoplayBlocked: () => { if (deck === active) offerManualPlay(); },
+            },
+        });
     });
 };
 
@@ -143,32 +160,78 @@ function loadYouTube() {
     document.head.appendChild(s);
 }
 
-function onPlayerState(state) {
-    if (!song || phase === 'end') return;
-    clearTimeout(stallTimer);
+function loadDeck(deck, from = deck.song.start) {
+    clearTimeout(deck.warmTimer);
+    deck.warmTimer = null;
+    deck.started = false;
+    deck.warm = false;
+    if (!deck.ready) return; // onReady picks it up
+    applyVolume(deck);
+    deck.player.loadVideoById({ videoId: deck.song.id, startSeconds: from });
+}
+
+function stopDeck(deck) {
+    clearTimeout(deck.warmTimer);
+    clearTimeout(deck.idleTimer);
+    deck.warmTimer = null;
+    deck.song = null;
+    deck.started = false;
+    deck.warm = false;
+    if (deck.ready) deck.player.stopVideo();
+}
+
+// Load a song silently on a player that isn't on screen.
+function preload(next, fromQueue) {
+    if (!next || decks.some(d => d.song === next)) return;
+    const deck = decks.find(d => d !== active && !d.song) || decks.find(d => d !== active);
+    deck.song = next;
+    deck.queue = fromQueue;
+    clearTimeout(deck.idleTimer);
+    deck.idleTimer = setTimeout(() => { if (deck !== active) stopDeck(deck); }, IDLE_MS);
+    loadDeck(deck);
+}
+
+function onDeckState(deck, state) {
+    if (!deck.song) return;
+    const onScreen = deck === active;
+    if (onScreen) clearTimeout(stallTimer);
+
     if (state === YT.PlayerState.PLAYING) {
-        clearTimeout(startTimer);
-        try { player.unloadModule('captions'); } catch { /* no captions on this video */ }
-        if (!veil.classList.contains('lifted')) {
-            showVeil('Listen');
-            coverTimer = setTimeout(() => veil.classList.add('lifted'), COVER_MS);
+        deck.started = true;
+        try { deck.player.unloadModule('captions'); } catch { /* no captions on this video */ }
+        if (!deck.warm && !deck.warmTimer) {
+            deck.warmTimer = setTimeout(() => {
+                deck.warmTimer = null;
+                deck.warm = true;
+                if (deck === active) veil.classList.add('lifted');
+            }, COVER_MS);
         }
-        if (phase === 'loading') beginGuessing();
-    } else if (state === YT.PlayerState.BUFFERING) {
-        if (phase !== 'loading') {
-            stallTimer = setTimeout(() => player.seekTo(Math.min(song.start, EARLY_START), true), STALL_MS);
-        }
+        if (onScreen) nowPlaying();
     } else if (state === YT.PlayerState.PAUSED) {
-        // e.g. a media key: YouTube draws its own overlay when paused, so cover it
-        if (phase === 'guessing' || phase === 'reveal') offerManualPlay('Paused');
-    } else if (state === YT.PlayerState.ENDED) {
-        player.seekTo(song.start, true);
-        player.playVideo();
+        // e.g. a media key. YouTube draws its own overlay when paused, so cover it.
+        clearTimeout(deck.warmTimer);
+        deck.warmTimer = null;
+        deck.warm = false;
+        if (onScreen && phase !== 'end') offerManualPlay(phase === 'loading' ? undefined : 'Paused');
+    } else if (state === YT.PlayerState.BUFFERING) {
+        if (onScreen && phase !== 'loading') {
+            stallTimer = setTimeout(() => deck.player.seekTo(Math.min(deck.song.start, EARLY_START), true), STALL_MS);
+        }
+    } else if (state === YT.PlayerState.ENDED && onScreen) {
+        deck.player.seekTo(deck.song.start, true);
+        deck.player.playVideo();
     }
 }
 
+// The on-screen player has sound: show the picture if it's ready, and take guesses.
+function nowPlaying() {
+    clearTimeout(startTimer);
+    if (active.warm) veil.classList.add('lifted');
+    else showVeil('Listen');
+    if (phase === 'loading') beginGuessing();
+}
+
 function showVeil(text) {
-    clearTimeout(coverTimer);
     veil.classList.remove('lifted');
     $('veilLoading').classList.remove('hidden');
     $('veilActions').classList.add('hidden');
@@ -183,38 +246,71 @@ function offerManualPlay(text = 'Your browser held the song back.') {
     $('veilSwap').hidden = phase !== 'loading';
 }
 
+// Put the current song on screen, using its preloaded player when there is one.
+function presentSong() {
+    const previous = active;
+    active = decks.find(d => d.song === song) || decks.find(d => d !== previous);
+    clearTimeout(active.idleTimer);
+    decks.forEach(d => d.box.classList.toggle('on', d === active));
+    decks.forEach(d => { if (d !== active) stopDeck(d); });
+
+    if (active.song === song && active.started) {
+        // Carry on from wherever it got to: seeking would bring YouTube's controls back
+        applyVolume();
+        nowPlaying();
+    } else {
+        playSong();
+    }
+}
+
 function playSong(from = song.start) {
+    active.song = song;
+    active.queue = queue;
     showVeil('Cueing up the song');
     clearTimeout(startTimer);
     startTimer = setTimeout(() => {
-        if (playerReady && from > EARLY_START) playSong(EARLY_START);
+        if (active.ready && from > EARLY_START) playSong(EARLY_START);
         else offerManualPlay('The song is taking a while to start.');
     }, START_TIMEOUT_MS);
-    if (playerReady) player.loadVideoById({ videoId: song.id, startSeconds: from });
+    loadDeck(active, from);
 }
 
-// The video is gone or can't be embedded: play the next unused song instead.
+// The video is gone or can't be embedded: put a spare song in its place.
+function onDeckError(deck) {
+    if (!deck.song) return;
+    if (deck === active) { swapSong(); return; }
+    const spare = replaceInQueue(deck.queue, deck.song);
+    deck.song = null;
+    if (spare) preload(spare, deck.queue);
+}
+
+function replaceInQueue(list, bad) {
+    const i = list.indexOf(bad);
+    if (i < 0 || list.length <= ROUNDS) return null;
+    list[i] = list.pop(); // spares sit at the end
+    return list[i];
+}
+
 function swapSong() {
     if (phase !== 'loading') return;
-    if (queue.length <= ROUNDS - results.length) {
+    const spare = replaceInQueue(queue, song);
+    if (!spare) {
         offerManualPlay('No songs would load. Try again later.');
         return;
     }
-    // Take a spare rather than a later round's song
-    queue.splice(0, 1, ...queue.splice(ROUNDS - results.length, 1));
-    song = queue[0];
+    song = spare;
     playSong();
 }
 
 $('veilPlay').addEventListener('click', () => {
-    if (!playerReady) {
+    if (!active.ready) {
         if (!window.YT) loadYouTube();
         showVeil('Connecting');
         startTimer = setTimeout(() => offerManualPlay('Couldn’t reach YouTube. Check your connection or ad blocker.'), START_TIMEOUT_MS);
     } else if (phase === 'loading') {
         playSong();
     } else {
-        player.playVideo();
+        active.player.playVideo();
     }
 });
 $('veilSwap').addEventListener('click', swapSong);
@@ -224,14 +320,15 @@ $('veilSwap').addEventListener('click', swapSong);
 let volume = store.get('volume', 70);
 let muted = false;
 
-function applyVolume() {
+// Only the player on screen is ever audible.
+function applyVolume(deck = active) {
     volumeEl.value = muted ? 0 : volume;
     muteBtn.firstElementChild.textContent = muted || volume === 0 ? 'volume_off' : 'volume_up';
     muteBtn.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
     muteBtn.title = muted ? 'Unmute' : 'Mute';
-    if (!playerReady) return;
-    player.setVolume(volume);
-    if (muted) player.mute(); else player.unMute();
+    if (!deck || !deck.ready) return;
+    deck.player.setVolume(volume);
+    if (muted || deck !== active) deck.player.mute(); else deck.player.unMute();
 }
 
 volumeEl.addEventListener('input', () => {
@@ -305,6 +402,8 @@ yearInput.addEventListener('input', () => {
     yearInput.value = yearInput.value.replace(/\D/g, '').slice(0, 4);
     $('hint').textContent = '';
     renderDigits();
+    // They're about to guess, so get the next song going
+    if (phase === 'guessing' && results.length < ROUNDS - 1) preload(queue[1], queue);
 });
 // The digits have no visible cursor, so keep editing at the end
 ['focus', 'click', 'keyup'].forEach(e => yearInput.addEventListener(e, () => {
@@ -356,23 +455,28 @@ function show(screen) {
     ['start', 'play', 'end'].forEach(s => { $(`${s}Screen`).hidden = s !== screen; });
 }
 
+// Work out a game before it's asked for, so its first song can preload.
+function prepare(which) {
+    if (which === 'free') {
+        prepared.free = { queue: freeQueue(), results: [] };
+    } else {
+        const done = todaysGame()?.results || [];
+        const used = new Set(done.map(r => r.id));
+        // Drop one queue slot per finished round (a swapped-in spare replaced that slot)
+        const rest = dailyQueue(dayNumber()).slice(done.length).filter(s => !used.has(s.id));
+        prepared.daily = { day: dayNumber(), queue: rest, results: done };
+    }
+    const game = prepared[which];
+    if (game.results.length < ROUNDS && !navigator.connection?.saveData) preload(game.queue[0], game.queue);
+}
+
 function startGame(nextMode) {
     stopConfetti();
     mode = nextMode;
-    results = [];
-    if (mode === 'daily') {
-        const saved = todaysGame();
-        queue = dailyQueue(dayNumber());
-        if (saved) {
-            results = saved.results;
-            const used = new Set(results.map(r => r.id));
-            // Drop one queue slot per finished round (a swapped-in spare replaced that slot)
-            queue = queue.slice(results.length).filter(s => !used.has(s.id));
-        }
-        if (results.length >= ROUNDS) { finish(); return; }
-    } else {
-        queue = freeQueue();
-    }
+    if (!prepared[mode] || (mode === 'daily' && prepared.daily.day !== dayNumber())) prepare(mode);
+    ({ queue, results } = prepared[mode]);
+    delete prepared[mode];
+    if (results.length >= ROUNDS) { finish(); return; }
     show('play');
     startRound();
 }
@@ -392,7 +496,7 @@ function startRound() {
     showGap(null);
     renderDigits();
     renderHud();
-    playSong();
+    presentSong();
 }
 
 function beginGuessing() {
@@ -446,6 +550,8 @@ function reveal(guess) {
     renderHud();
     nextBtn.focus({ preventScroll: true });
     if (off === 0) startConfetti();
+    if (results.length < ROUNDS) preload(queue[0], queue);
+    else prepare('free'); // the likely next click
 }
 
 nextBtn.addEventListener('click', () => {
@@ -456,8 +562,9 @@ nextBtn.addEventListener('click', () => {
 function finish() {
     phase = 'end';
     song = null;
-    [startTimer, stallTimer, coverTimer].forEach(clearTimeout);
-    if (playerReady) player.stopVideo();
+    [startTimer, stallTimer].forEach(clearTimeout);
+    if (active) stopDeck(active);
+    active = null;
     veil.classList.remove('lifted');
     $('veilLoading').classList.add('hidden');
 
@@ -552,5 +659,7 @@ function stopConfetti() {
     }
     const best = store.get('best', 0);
     if (best) $('bestLine').textContent = `Your best: ${best.toLocaleString('en-US')}`;
+    if (!saved || saved.results.length < ROUNDS) prepare('daily');
+    prepare('free');
     loadYouTube();
 })();
