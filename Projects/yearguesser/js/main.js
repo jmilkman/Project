@@ -8,7 +8,7 @@ const LAST_YEAR = new Date().getFullYear();
 const START_TIMEOUT_MS = 6000; // no playback by then → retry from EARLY_START, then offer a manual play button
 const STALL_MS = 5000;         // mid-song buffering longer than this → jump back
 const EARLY_START = 20;        // YouTube limits some browsers to the first minute of a video
-const COVER_MS = 3300;         // how long YouTube's start-of-video controls take to fade
+const COVER_MS = 3300;         // how long YouTube's start-of-video pause icon takes to fade
 const IDLE_MS = 60000;         // stop a preloaded song nobody has asked for after this long
 const DAILY_EPOCH = Date.UTC(2026, 0, 1);
 
@@ -109,8 +109,8 @@ function rememberSong(id) {
 
 // ─── YouTube players ─────────────────────────────────────────────────────────
 // Two players take turns. One is on screen; the other loads the next song muted
-// underneath, so by the time it's needed YouTube's opening controls have faded
-// and the picture can appear straight away.
+// underneath so it can appear straight away. YouTube shows a pause icon for the
+// first few seconds of a video; if it hasn't faded yet, #badge sits on top of it.
 
 const decks = ['deckA', 'deckB'].map(id => ({
     box: $(id),
@@ -119,7 +119,7 @@ const decks = ['deckA', 'deckB'].map(id => ({
     song: null,
     queue: null,      // the game this song belongs to
     started: false,   // has played at least a moment
-    warm: false,      // controls have faded; safe to show
+    warm: false,      // the pause icon has faded
     warmTimer: null,
     idleTimer: null,
 }));
@@ -191,6 +191,10 @@ function preload(next, fromQueue) {
     loadDeck(deck);
 }
 
+function preloadNext() {
+    if (results.length < ROUNDS - 1) preload(queue[1], queue);
+}
+
 function onDeckState(deck, state) {
     if (!deck.song) return;
     const onScreen = deck === active;
@@ -203,7 +207,10 @@ function onDeckState(deck, state) {
             deck.warmTimer = setTimeout(() => {
                 deck.warmTimer = null;
                 deck.warm = true;
-                if (deck === active) veil.classList.add('lifted');
+                if (deck !== active) return;
+                $('badge').classList.remove('on');
+                // Nothing left to load for this song, so get the next one going
+                if (phase === 'guessing') preloadNext();
             }, COVER_MS);
         }
         if (onScreen) nowPlaying();
@@ -226,8 +233,8 @@ function onDeckState(deck, state) {
 // The on-screen player has sound: show the picture if it's ready, and take guesses.
 function nowPlaying() {
     clearTimeout(startTimer);
-    if (active.warm) veil.classList.add('lifted');
-    else showVeil('Listen');
+    veil.classList.add('lifted');
+    $('badge').classList.toggle('on', !active.warm);
     if (phase === 'loading') beginGuessing();
 }
 
@@ -402,8 +409,8 @@ yearInput.addEventListener('input', () => {
     yearInput.value = yearInput.value.replace(/\D/g, '').slice(0, 4);
     $('hint').textContent = '';
     renderDigits();
-    // They're about to guess, so get the next song going
-    if (phase === 'guessing' && results.length < ROUNDS - 1) preload(queue[1], queue);
+    // Usually loading already, but a preload is dropped if the guess takes a while
+    if (phase === 'guessing') preloadNext();
 });
 // The digits have no visible cursor, so keep editing at the end
 ['focus', 'click', 'keyup'].forEach(e => yearInput.addEventListener(e, () => {
@@ -503,6 +510,7 @@ function beginGuessing() {
     phase = 'guessing';
     renderDigits();
     if (!isTouch) yearInput.focus();
+    if (active.warm) preloadNext();
 }
 
 function renderHud() {
