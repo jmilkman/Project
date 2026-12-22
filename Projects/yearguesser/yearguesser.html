@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html class="dark overflow-x-hidden" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+  <meta name="theme-color" content="#0b1326"/>
+  <title>Year Guesser — Jordan Mielke</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg"/>
+  <link rel="preconnect" href="https://www.youtube.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-fixed-dim":         "#00daf3",
+            "primary-fixed":             "#9cf0ff",
+            "primary-container":         "#00e5ff",
+            "primary":                   "#c3f5ff",
+            "secondary-container":       "#00818d",
+            "secondary":                 "#75d5e2",
+            "secondary-fixed-dim":       "#75d5e2",
+            "tertiary":                  "#9affec",
+            "surface-container-lowest":  "#060e20",
+            "surface-container-low":     "#131b2e",
+            "surface-container":         "#171f33",
+            "surface-container-high":    "#222a3d",
+            "surface-container-highest": "#2d3449",
+            "surface-variant":           "#2d3449",
+            "surface":                   "#0b1326",
+            "background":                "#0b1326",
+            "on-background":             "#dae2fd",
+            "on-surface":                "#dae2fd",
+            "on-surface-variant":        "#bac9cc",
+            "on-primary":                "#00363d",
+            "outline":                   "#849396",
+            "outline-variant":           "#3b494c",
+          },
+          borderRadius: {
+            DEFAULT: "8px",
+            lg: "12px",
+            xl: "16px",
+            full: "9999px",
+          },
+          fontFamily: {
+            headline: ["Space Grotesk"],
+            body:     ["Inter"],
+            label:    ["Inter"],
+          },
+        },
+      },
+    }
+  </script>
+  <link href="css/styles.css?v=1" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface font-body overflow-hidden">
+
+  <!-- Nav -->
+  <nav class="fixed top-0 w-full z-50 bg-[#0b1326]/80 backdrop-blur-xl border-b border-[#00daf3]/10 shadow-[0_0_20px_rgba(0,229,255,0.05)]">
+    <div class="flex justify-between items-center px-4 sm:px-8 py-3 sm:py-4 max-w-full mx-auto">
+      <div class="flex items-center gap-4">
+        <a href="../../index.html" class="text-sm sm:text-2xl font-bold tracking-tighter text-[#c3f5ff] font-headline hover:text-[#00daf3] transition-colors">Jordan Mielke - Portfolio Website</a>
+        <div class="h-6 w-px bg-outline-variant mx-1"></div>
+        <span class="text-sm font-medium tracking-widest text-primary-fixed-dim uppercase hidden sm:block">Year Guesser</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8 font-headline tracking-tight">
+        <a href="../../index.html"    class="text-slate-400 hover:text-[#c3f5ff] transition-colors">Home</a>
+        <a href="../../About.html"    class="text-slate-400 hover:text-[#c3f5ff] transition-colors">Skills</a>
+        <a href="../../Projects.html" class="text-[#00daf3] border-b-2 border-[#00daf3] pb-1 transition-all">Projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Full-screen music video (sized past the edges so only the picture shows) -->
+  <div class="stage" aria-hidden="true">
+    <div class="video-crop"><div id="player"></div></div>
+    <div class="stage-shade"></div>
+  </div>
+
+  <!-- Covers the player whenever a video isn't actually playing -->
+  <div id="veil" class="veil">
+    <div id="veilLoading" class="veil-inner hidden">
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <p id="veilText" class="veil-text" role="status" aria-live="polite"></p>
+      <div id="veilActions" class="veil-actions hidden">
+        <button type="button" id="veilPlay" class="btn btn-light">Play song</button>
+        <button type="button" id="veilSwap" class="btn btn-dark">Try another song</button>
+      </div>
+    </div>
+  </div>
+
+  <main id="game" data-screen="start">
+
+    <!-- Start -->
+    <section id="startScreen" class="screen screen-center">
+      <h1 class="title">Year Guesser</h1>
+      <p class="lede">Five songs. Type the year each one came out.</p>
+      <div class="start-actions">
+        <button type="button" id="dailyBtn" class="btn btn-light btn-lg">Play today’s five</button>
+        <button type="button" id="freeBtn" class="btn btn-dark btn-lg">Free play</button>
+      </div>
+      <p class="fine">An exact year scores 1,000. Every year off costs 100. Turn your sound on.</p>
+      <p id="bestLine" class="fine best"></p>
+    </section>
+
+    <!-- Playing -->
+    <section id="playScreen" class="screen" hidden>
+      <div class="hud">
+        <div class="hud-round">
+          <span id="roundLabel">Song 1 of 5</span>
+          <div id="pips" class="pips" aria-hidden="true"></div>
+        </div>
+        <div class="hud-right">
+          <span class="hud-score"><span id="score">0</span> pts</span>
+          <button type="button" id="muteBtn" class="icon-btn" aria-label="Mute" title="Mute"><span class="material-symbols-outlined">volume_up</span></button>
+          <input id="volume" type="range" min="0" max="100" aria-label="Volume"/>
+        </div>
+      </div>
+
+      <div class="panel" id="panel">
+        <!-- Reveal -->
+        <div id="reveal" class="reveal" hidden aria-live="polite">
+          <div class="reveal-year" id="revealYear"></div>
+          <div class="reveal-info">
+            <p id="revealVerdict" class="verdict"></p>
+            <p id="revealSong" class="song"></p>
+            <p id="revealArtist" class="artist"></p>
+          </div>
+        </div>
+
+        <!-- Guess -->
+        <form id="guessForm" class="guess-form" autocomplete="off" novalidate>
+          <label class="year-field" id="yearField">
+            <span class="sr-only">Your guess, a four-digit year</span>
+            <input id="yearInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" enterkeyhint="go" autocomplete="off"/>
+            <span class="digits" aria-hidden="true"><b></b><b></b><b></b><b></b></span>
+          </label>
+          <button type="submit" id="lockBtn" class="btn btn-light btn-lg" disabled>Guess</button>
+        </form>
+        <p id="hint" class="hint" role="status" aria-live="polite"></p>
+
+        <!-- Timeline -->
+        <div class="timeline" id="timeline" aria-hidden="true">
+          <div class="tl-ticks" id="tlTicks"></div>
+          <div class="tl-gap" id="tlGap"></div>
+          <div class="tl-mark tl-guess" id="tlGuess"></div>
+          <div class="tl-mark tl-answer" id="tlAnswer"></div>
+        </div>
+
+        <div class="reveal-actions" id="revealActions" hidden>
+          <a id="ytLink" class="yt-link" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+          <button type="button" id="nextBtn" class="btn btn-light btn-lg">Next song</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="endScreen" class="screen screen-center" hidden>
+      <div class="results">
+        <p id="endMode" class="fine"></p>
+        <h2 class="final"><span id="finalScore">0</span><small> / 5,000</small></h2>
+        <ol id="resultList" class="result-list"></ol>
+        <div class="start-actions">
+          <button type="button" id="shareBtn" class="btn btn-light">Share result</button>
+          <button type="button" id="againBtn" class="btn btn-dark">Free play</button>
+        </div>
+        <p id="shareMsg" class="fine" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="my-canvas"></canvas>
+
+  <script src="js/songs.js?v=1"></script>
+  <script src="js/confetti.js?v=1"></script>
+  <script src="js/main.js?v=1"></script>
+</body>
+</html>
