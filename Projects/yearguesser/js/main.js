@@ -29,6 +29,7 @@ let queue = [];        // songs still to play; extras stand in for videos that w
 let results = [];      // [{ id, guess, points }]
 let song = null;
 let phase = 'start';   // 'start' | 'loading' | 'guessing' | 'reveal' | 'end'
+let gameDay = null;    // the day the current daily game belongs to
 let prepared = {};     // games built ahead of time so their first song can preload
 let startTimer = null;
 let stallTimer = null;
@@ -82,13 +83,19 @@ function eras() {
         sorted.slice(i * size, i === ROUNDS - 1 ? undefined : (i + 1) * size));
 }
 
-// Everyone gets the same five on the same day, and a song can't repeat
-// until its whole era has been used.
+// Everyone gets the same five on the same day. Each era plays through all its
+// songs in a shuffled order, then reshuffles.
+function eraPick(songs, era, day) {
+    const order = (cycle) => shuffle(songs, seededRandom(cycle * 31 + era + 1));
+    const cycle = Math.floor(day / songs.length);
+    const today = order(cycle);
+    // Don't open a new cycle with the song that closed the last one
+    if (cycle > 0 && today[0] === order(cycle - 1).at(-1)) [today[0], today[1]] = [today[1], today[0]];
+    return today[day % songs.length];
+}
+
 function dailyQueue(day) {
-    const groups = eras();
-    const cycleLength = Math.min(...groups.map(g => g.length));
-    const cycle = Math.floor(day / cycleLength);
-    const picks = groups.map((g, i) => shuffle(g, seededRandom(cycle * 31 + i + 1))[day % cycleLength]);
+    const picks = eras().map((songs, era) => eraPick(songs, era, day));
     const random = seededRandom(day + 7919);
     return [...shuffle(picks, random), ...shuffle(SONGS.filter(s => !picks.includes(s)), random)];
 }
@@ -118,7 +125,6 @@ const decks = ['deckA', 'deckB'].map(id => ({
     ready: false,
     song: null,
     queue: null,      // the game this song belongs to
-    started: false,   // has played at least a moment
     warm: false,      // the pause icon has faded
     warmTimer: null,
     idleTimer: null,
@@ -163,7 +169,6 @@ function loadYouTube() {
 function loadDeck(deck, from = deck.song.start) {
     clearTimeout(deck.warmTimer);
     deck.warmTimer = null;
-    deck.started = false;
     deck.warm = false;
     if (!deck.ready) return; // onReady picks it up
     applyVolume(deck);
@@ -175,14 +180,15 @@ function stopDeck(deck) {
     clearTimeout(deck.idleTimer);
     deck.warmTimer = null;
     deck.song = null;
-    deck.started = false;
     deck.warm = false;
     if (deck.ready) deck.player.stopVideo();
 }
 
 // Load a song silently on a player that isn't on screen.
 function preload(next, fromQueue) {
-    if (!next || decks.some(d => d.song === next)) return;
+    if (!next) return;
+    const loaded = decks.find(d => d.song === next);
+    if (loaded) { loaded.queue = fromQueue; return; }
     const deck = decks.find(d => d !== active && !d.song) || decks.find(d => d !== active);
     deck.song = next;
     deck.queue = fromQueue;
@@ -201,7 +207,6 @@ function onDeckState(deck, state) {
     if (onScreen) clearTimeout(stallTimer);
 
     if (state === YT.PlayerState.PLAYING) {
-        deck.started = true;
         try { deck.player.unloadModule('captions'); } catch { /* no captions on this video */ }
         if (!deck.warm && !deck.warmTimer) {
             deck.warmTimer = setTimeout(() => {
@@ -256,30 +261,43 @@ function offerManualPlay(text = 'Your browser held the song back.') {
 // Put the current song on screen, using its preloaded player when there is one.
 function presentSong() {
     const previous = active;
+    clearTimeout(stallTimer); // it belongs to the previous song
     active = decks.find(d => d.song === song) || decks.find(d => d !== previous);
     clearTimeout(active.idleTimer);
     decks.forEach(d => d.box.classList.toggle('on', d === active));
     decks.forEach(d => { if (d !== active) stopDeck(d); });
 
-    if (active.song === song && active.started) {
-        // Carry on from wherever it got to: seeking would bring YouTube's controls back
-        applyVolume();
+    const { PLAYING, ENDED, CUED } = window.YT?.PlayerState || {};
+    const state = active.ready ? active.player.getPlayerState() : null;
+    if (active.song !== song || state === null || state === ENDED || state === CUED) {
+        playSong();
+        return;
+    }
+    // Preloaded. Carry on from wherever it got to: seeking would bring YouTube's controls back.
+    applyVolume();
+    if (state === PLAYING) {
         nowPlaying();
     } else {
-        playSong();
+        // Still loading, or stalled: keep what it has, and let its PLAYING event start the round
+        waitForStart();
+        active.player.playVideo();
     }
 }
 
 function playSong(from = song.start) {
     active.song = song;
     active.queue = queue;
+    waitForStart(from);
+    loadDeck(active, from);
+}
+
+function waitForStart(from = song.start) {
     showVeil('Cueing up the song');
     clearTimeout(startTimer);
     startTimer = setTimeout(() => {
         if (active.ready && from > EARLY_START) playSong(EARLY_START);
         else offerManualPlay('The song is taking a while to start.');
     }, START_TIMEOUT_MS);
-    loadDeck(active, from);
 }
 
 // The video is gone or can't be embedded: put a spare song in its place.
@@ -329,10 +347,11 @@ let muted = false;
 
 // Only the player on screen is ever audible.
 function applyVolume(deck = active) {
-    volumeEl.value = muted ? 0 : volume;
-    muteBtn.firstElementChild.textContent = muted || volume === 0 ? 'volume_off' : 'volume_up';
-    muteBtn.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
-    muteBtn.title = muted ? 'Unmute' : 'Mute';
+    const silent = muted || volume === 0;
+    volumeEl.value = silent ? 0 : volume;
+    muteBtn.firstElementChild.textContent = silent ? 'volume_off' : 'volume_up';
+    muteBtn.title = silent ? 'Unmute' : 'Mute';
+    muteBtn.setAttribute('aria-label', muteBtn.title);
     if (!deck || !deck.ready) return;
     deck.player.setVolume(volume);
     if (muted || deck !== active) deck.player.mute(); else deck.player.unMute();
@@ -345,8 +364,8 @@ volumeEl.addEventListener('input', () => {
     applyVolume();
 });
 muteBtn.addEventListener('click', () => {
-    muted = !muted;
-    if (!muted && volume === 0) volume = 70;
+    muted = !muted && volume > 0;
+    if (volume === 0) volume = 70;
     applyVolume();
 });
 
@@ -480,8 +499,11 @@ function prepare(which) {
 function startGame(nextMode) {
     stopConfetti();
     mode = nextMode;
-    if (!prepared[mode] || (mode === 'daily' && prepared.daily.day !== dayNumber())) prepare(mode);
-    ({ queue, results } = prepared[mode]);
+    // A daily game goes stale at midnight, or when it's played in another tab
+    const stale = mode === 'daily' && prepared.daily && (prepared.daily.day !== dayNumber()
+        || prepared.daily.results.length !== (todaysGame()?.results.length || 0));
+    if (!prepared[mode] || stale) prepare(mode);
+    ({ queue, results, day: gameDay = null } = prepared[mode]);
     delete prepared[mode];
     if (results.length >= ROUNDS) { finish(); return; }
     show('play');
@@ -533,7 +555,7 @@ function reveal(guess) {
     results.push({ id: song.id, guess, points });
     queue.shift();
     rememberSong(song.id);
-    if (mode === 'daily') store.set('daily', { day: dayNumber(), results });
+    if (mode === 'daily') store.set('daily', { day: gameDay, results });
 
     yearInput.blur();
     yearInput.disabled = true;
