@@ -63,13 +63,13 @@
     <div class="flex justify-between items-center px-4 sm:px-8 py-3 sm:py-4 max-w-full mx-auto">
       <div class="flex items-center gap-4">
         <a href="../../index.html" class="text-sm sm:text-2xl font-bold tracking-tighter text-[#c3f5ff] font-headline hover:text-[#00daf3] transition-colors">Jordan Mielke - Portfolio Website</a>
-        <div class="h-6 w-px bg-outline-variant mx-1"></div>
+        <div class="h-6 w-px bg-outline-variant mx-1 hidden sm:block"></div>
         <span class="text-sm font-medium tracking-widest text-primary-fixed-dim uppercase hidden sm:block">Year Guesser</span>
       </div>
-      <div class="hidden md:flex items-center gap-8 font-headline tracking-tight">
+      <div data-nav-links class="hidden md:flex items-center gap-8 font-headline tracking-tight">
         <a href="../../index.html"    class="text-slate-400 hover:text-[#c3f5ff] transition-colors">Home</a>
         <a href="../../About.html"    class="text-slate-400 hover:text-[#c3f5ff] transition-colors">Skills</a>
-        <a href="../../Projects.html" class="text-[#00daf3] border-b-2 border-[#00daf3] pb-1 transition-all">Projects</a>
+        <a href="../../Projects.html" aria-current="true" class="text-[#00daf3] border-b-2 border-[#00daf3] pb-1 transition-all">Projects</a>
       </div>
     </div>
   </nav>
@@ -179,5 +179,6 @@
   <script src="js/songs.js?v=1"></script>
   <script src="js/confetti.js?v=1"></script>
   <script src="js/main.js?v=4"></script>
+  <script src="../../Main/js/nav.js?v=1"></script>
 </body>
 </html>
