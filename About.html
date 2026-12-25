@@ -13,7 +13,7 @@
   <meta name="twitter:card" content="summary"/>
   <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=arrow_forward,article,auto_fix_high,build,center_focus_strong,check,check_circle,close,cloud,code,content_copy,description,expand_more,fact_check,flag,help,leaderboard,location_on,menu,music_note,my_location,open_in_new,partly_cloudy_day,play_arrow,rainy,replay,search,shuffle,skip_next,stop,sunny,swap_horiz,terminal,thunderstorm,timer,tips_and_updates,upload_file,volume_off,volume_up,zoom_in&display=block" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=arrow_forward,article,auto_fix_high,build,center_focus_strong,check,check_circle,close,cloud,code,content_copy,description,expand_more,fact_check,flag,help,leaderboard,location_on,menu,music_note,my_location,open_in_new,partly_cloudy_day,play_arrow,rainy,replay,search,shuffle,skip_next,smart_toy,stop,sunny,swap_horiz,terminal,thunderstorm,timer,tips_and_updates,upload_file,volume_off,volume_up,zoom_in&display=block" rel="stylesheet"/>
   <style>
     .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
     .neural-glass {
@@ -27,7 +27,7 @@
     }
   </style>
   <!-- Compiled Tailwind; stays last so it wins. Rebuild with: npm run build:css -->
-  <link rel="stylesheet" href="Main/css/site.css?v=1"/>
+  <link rel="stylesheet" href="Main/css/site.css?v=2"/>
 </head>
 <body class="bg-background text-on-background font-body selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden">
 
@@ -59,21 +59,38 @@
     </header>
 
     <!-- Skills bento grid -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch relative z-10" id="skills-grid">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch relative z-10" id="skills-grid">
 
       <div class="neural-glass p-8 rounded-xl flex flex-col">
-        <span class="material-symbols-outlined text-primary-fixed-dim mb-6" style="font-size:40px" aria-hidden="true">build</span>
-        <h2 class="text-xl font-headline font-bold mb-4 text-on-surface">Technical Support &amp; Troubleshooting</h2>
-        <p class="text-sm text-on-surface-variant leading-relaxed font-body">Diagnosing and resolving software issues across the stack, from debugging application logic to tracking down system-level problems.</p>
+        <span class="material-symbols-outlined text-primary-fixed-dim mb-6" style="font-size:40px" aria-hidden="true">code</span>
+        <h2 class="text-xl font-headline font-bold mb-4 text-on-surface">Software Development</h2>
+        <p class="text-sm text-on-surface-variant leading-relaxed font-body">Building full-stack applications with a focus on clean code, maintainability, and security best practices.</p>
         <h3 class="mt-8 pt-6 border-t border-outline-variant/30 mb-4 text-xs font-label font-bold tracking-widest uppercase text-outline">Where I've used it</h3>
         <ul class="space-y-4 text-sm leading-relaxed font-body">
           <li>
-            <a href="Projects.html#climate-watch" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Climate Watch</a>
-            <span class="block mt-1 text-on-surface-variant">Fixed ZIP code search, forecast and error-handling bugs.</span>
+            <a href="Projects.html#pams" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Pantry Management System</a>
+            <span class="block mt-1 text-on-surface-variant">React front end with a Python and Flask API.</span>
           </li>
           <li>
             <a href="Projects/guessthesong/guessthesong.html" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Guess The Song</a>
-            <span class="block mt-1 text-on-surface-variant">Closed ways to cheat and fixed layout problems on phones.</span>
+            <span class="block mt-1 text-on-surface-variant">Browser game with a serverless API and a database-backed leaderboard. The server checks answers and keeps score, to prevent cheating.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="neural-glass p-8 rounded-xl flex flex-col">
+        <span class="material-symbols-outlined text-primary-fixed-dim mb-6" style="font-size:40px" aria-hidden="true">smart_toy</span>
+        <h2 class="text-xl font-headline font-bold mb-4 text-on-surface">AI-Assisted Development</h2>
+        <p class="text-sm text-on-surface-variant leading-relaxed font-body">Using AI coding agents to build real projects: splitting work into clear tasks, reviewing the changes, and testing them before they ship.</p>
+        <h3 class="mt-8 pt-6 border-t border-outline-variant/30 mb-4 text-xs font-label font-bold tracking-widest uppercase text-outline">Where I've used it</h3>
+        <ul class="space-y-4 text-sm leading-relaxed font-body">
+          <li>
+            <a href="Projects.html#agent-village" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Agent Village</a>
+            <span class="block mt-1 text-on-surface-variant">Built with Claude Code to run several coding agents at once and see which ones need me.</span>
+          </li>
+          <li>
+            <a href="Projects/job_resume_tailor/job_resume_tailor.html" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Job Resume Tailor</a>
+            <span class="block mt-1 text-on-surface-variant">Writes a detailed AI prompt that tells the model not to invent skills or experience.</span>
           </li>
         </ul>
       </div>
@@ -96,18 +113,18 @@
       </div>
 
       <div class="neural-glass p-8 rounded-xl flex flex-col">
-        <span class="material-symbols-outlined text-primary-fixed-dim mb-6" style="font-size:40px" aria-hidden="true">code</span>
-        <h2 class="text-xl font-headline font-bold mb-4 text-on-surface">Software Development</h2>
-        <p class="text-sm text-on-surface-variant leading-relaxed font-body">Building full-stack applications with a focus on clean code, maintainability, and security best practices.</p>
+        <span class="material-symbols-outlined text-primary-fixed-dim mb-6" style="font-size:40px" aria-hidden="true">build</span>
+        <h2 class="text-xl font-headline font-bold mb-4 text-on-surface">Technical Support &amp; Troubleshooting</h2>
+        <p class="text-sm text-on-surface-variant leading-relaxed font-body">Diagnosing and resolving software issues across the stack, from debugging application logic to tracking down system-level problems.</p>
         <h3 class="mt-8 pt-6 border-t border-outline-variant/30 mb-4 text-xs font-label font-bold tracking-widest uppercase text-outline">Where I've used it</h3>
         <ul class="space-y-4 text-sm leading-relaxed font-body">
           <li>
-            <a href="Projects.html#pams" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Pantry Management System</a>
-            <span class="block mt-1 text-on-surface-variant">React front end with a Python and Flask API.</span>
+            <a href="Projects.html#climate-watch" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Climate Watch</a>
+            <span class="block mt-1 text-on-surface-variant">Fixed ZIP code search, forecast and error-handling bugs.</span>
           </li>
           <li>
             <a href="Projects/guessthesong/guessthesong.html" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Guess The Song</a>
-            <span class="block mt-1 text-on-surface-variant">Browser game with a serverless API and a database-backed leaderboard.</span>
+            <span class="block mt-1 text-on-surface-variant">Closed ways to cheat and fixed layout problems on phones.</span>
           </li>
         </ul>
       </div>
@@ -116,14 +133,19 @@
 
     <!-- Secondary skill tags -->
     <div class="mt-12 relative z-10 flex flex-wrap gap-3">
-      <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">Python</span>
       <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">JavaScript</span>
+      <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">Python</span>
       <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">Java</span>
+      <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">React</span>
+      <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">Node.js</span>
+      <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">SQL</span>
       <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">HTML &amp; CSS</span>
       <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">Shell Scripting</span>
+      <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">Git</span>
+      <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">Claude Code</span>
+      <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">Prompt Design</span>
       <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">Data Structures</span>
       <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">Algorithms</span>
-      <span class="px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-xs font-label font-bold tracking-widest uppercase text-on-surface-variant hover:border-primary-fixed-dim/40 hover:text-primary transition-all cursor-default">Git</span>
     </div>
 
   </main>
