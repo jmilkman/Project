@@ -240,8 +240,13 @@ async function startGame() {
         setControlsDisabled(false);
         setStatus(isTouch ? 'Tap play to listen' : 'Press play (or Space) to listen');
     } catch {
-        setStatus('Failed to connect — tap here to retry', true);
-        statusEl.onclick = () => { statusEl.onclick = null; startGame(); };
+        setStatus('Failed to connect. ', true);
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'underline underline-offset-4';
+        retry.textContent = 'Try again';
+        retry.onclick = startGame;
+        statusEl.append(retry);
     }
 }
 
@@ -257,10 +262,15 @@ function markRow(i, text, kind) {
     const icon = document.createElement('span');
     icon.className = 'material-symbols-outlined row-icon';
     icon.textContent = kind === 'correct' ? 'check' : kind === 'skipped' ? 'skip_next' : 'close';
+    icon.setAttribute('aria-hidden', 'true');
     const label = document.createElement('span');
     label.className = 'row-text';
     label.textContent = text;
-    p.append(icon, label);
+    // The icon and strike-through say this visually
+    const result = document.createElement('span');
+    result.className = 'sr-only';
+    result.textContent = { correct: 'Correct: ', skipped: '' }[kind] ?? 'Wrong: ';
+    p.append(icon, result, label);
     row.classList.remove('active-box');
 }
 
@@ -364,15 +374,26 @@ function computeScore(attempts, timeMs) {
     return Math.max(0, 1000 - (attempts - 1) * 150 - Math.floor(timeMs / 1000) * 5);
 }
 
+const behindModal = document.querySelectorAll('body > nav, body > main');
+let modalOpener = null;
+
+// While a modal is open the page behind it can't be focused or clicked.
 function openModal(el) {
+    modalOpener = document.activeElement;
     el.classList.add('open');
     document.body.classList.add('modal-open');
+    behindModal.forEach(part => { part.inert = true; });
+    el.querySelector('h2').focus({ preventScroll: true });
 }
 
 function closeModal(el) {
     el.classList.remove('open');
     if (!document.querySelector('.winningScreen.open, .losingScreen.open')) {
         document.body.classList.remove('modal-open');
+        behindModal.forEach(part => { part.inert = false; });
+        // The guess controls are gone once the game ends, so fall back to the play button
+        const opener = modalOpener && modalOpener !== document.body && modalOpener.offsetParent ? modalOpener : playButton;
+        opener.focus({ preventScroll: true });
     }
 }
 
@@ -410,6 +431,7 @@ function endGame(won, data) {
 }
 
 function startConfetti() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     try {
         confettiCanvas.classList.add('active');
         confetti = new ConfettiGenerator({
@@ -537,6 +559,7 @@ function showDropdown(songs, query) {
         const el = document.createElement('div');
         el.className = 'song-option';
         el.setAttribute('role', 'option');
+        el.setAttribute('aria-selected', 'false');
         el.id = `song-opt-${i}`;
         el.innerHTML = `<span class="song-name">${highlight(song.name, query)}</span>` +
                        `<span class="song-artist">${highlight(song.artistNames, query)}</span>`;
@@ -562,9 +585,11 @@ function selectSong(song) {
 
 function setHighlight(index) {
     const items = dropdownList.querySelectorAll('.song-option');
-    items.forEach(el => el.classList.remove('highlighted'));
+    items.forEach((el, i) => {
+        el.classList.toggle('highlighted', i === index);
+        el.setAttribute('aria-selected', String(i === index));
+    });
     if (index >= 0 && index < items.length) {
-        items[index].classList.add('highlighted');
         items[index].scrollIntoView({ block: 'nearest' });
         guessInput.setAttribute('aria-activedescendant', items[index].id);
     }
@@ -639,6 +664,7 @@ const helpTooltip = $('helpTooltip');
 
 function setHelp(open) {
     helpTooltip.classList.toggle('opacity-0', !open);
+    helpTooltip.classList.toggle('invisible', !open);
     helpTooltip.classList.toggle('pointer-events-none', !open);
     helpBtn.setAttribute('aria-expanded', String(open));
 }
@@ -660,7 +686,10 @@ document.querySelectorAll('.openLeaderboard').forEach(b => b.addEventListener('c
 $('leaderboardClose').addEventListener('click', () => closeModal(leaderboardModal));
 leaderboardModal.addEventListener('click', (e) => { if (e.target === leaderboardModal) closeModal(leaderboardModal); });
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && leaderboardModal.classList.contains('open')) closeModal(leaderboardModal);
+    if (e.key !== 'Escape') return;
+    setHelp(false);
+    if (leaderboardModal.classList.contains('open')) closeModal(leaderboardModal);
+    else document.querySelector('.winningScreen.open .closeResult, .losingScreen.open .closeResult')?.click();
 });
 
 async function openLeaderboard() {

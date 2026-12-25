@@ -629,6 +629,7 @@ function finish() {
         list.append(li);
     });
     show('end');
+    $('finalTitle').focus({ preventScroll: true });
 }
 
 function todaysGame() {

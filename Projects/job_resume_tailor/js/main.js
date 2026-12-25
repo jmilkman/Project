@@ -46,7 +46,9 @@ function setOutput(promptText, mode) {
       '<strong class="text-on-surface-variant">paperclip icon</strong> (or paste your resume text after the prompt).';
   }
 
-  document.getElementById('output-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('output-section').scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  document.getElementById('output-title').focus({ preventScroll: true });
 
   // Activate step pills 2 & 3
   const p2 = document.getElementById('step2-pill');
@@ -57,8 +59,10 @@ function setOutput(promptText, mode) {
 
 function copyText(text, btn, originalHTML) {
   navigator.clipboard.writeText(text).then(function () {
-    btn.innerHTML = '<span class="material-symbols-outlined text-sm">check</span> Copied!';
-    setTimeout(function () { btn.innerHTML = originalHTML; }, 2000);
+    btn.innerHTML = '<span aria-hidden="true" class="material-symbols-outlined text-sm">check</span> Copied!';
+    const status = document.getElementById('copy-status');
+    status.textContent = 'Prompt copied';
+    setTimeout(function () { btn.innerHTML = originalHTML; status.textContent = ''; }, 2000);
   }).catch(function () {
     alert('Copy failed — please select the text manually.');
   });
@@ -92,16 +96,6 @@ function init() {
     });
   });
 
-  // Also allow clicking the label itself to switch (visual feedback)
-  pillUpload.addEventListener('click', function () {
-    pillUpload.querySelector('input').checked = true;
-    pillUpload.querySelector('input').dispatchEvent(new Event('change'));
-  });
-  pillPaste.addEventListener('click', function () {
-    pillPaste.querySelector('input').checked = true;
-    pillPaste.querySelector('input').dispatchEvent(new Event('change'));
-  });
-
   // Validate on input
   jobTextarea.addEventListener('input', validateForm);
   resumeTextarea.addEventListener('input', validateForm);
@@ -119,13 +113,13 @@ function init() {
   copyBtn.addEventListener('click', function () {
     const text = document.getElementById('prompt-output').textContent;
     copyText(text, copyBtn,
-      '<span class="material-symbols-outlined text-sm">content_copy</span> Copy Prompt');
+      '<span aria-hidden="true" class="material-symbols-outlined text-sm">content_copy</span> Copy Prompt');
   });
 
   copyInline.addEventListener('click', function () {
     const text = document.getElementById('prompt-output').textContent;
     copyText(text, copyInline,
-      '<span class="material-symbols-outlined text-sm">content_copy</span> Copy');
+      '<span aria-hidden="true" class="material-symbols-outlined text-sm">content_copy</span> Copy');
   });
 
   validateForm();

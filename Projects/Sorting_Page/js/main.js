@@ -60,10 +60,13 @@ async function startSort() {
   const controls = [lengthSlider, algoSelect, randomizeBtn, sortBtn];
   const setDisabled = off => controls.forEach(c => { c.disabled = off; c.classList.toggle('opacity-50', off); });
 
+  const hadFocus = document.activeElement === sortBtn;
+
   setDisabled(true);
   resetMetrics();
   setStatus('running');
   mark('', ...arr.keys());
+  $('canvas').scrollIntoView({ block: 'nearest' });   // it's below the controls on phones
   const started = Date.now();
   const timer = setInterval(() => showTime(Date.now() - started), 500);
 
@@ -74,6 +77,8 @@ async function startSort() {
   mark('sorted', ...arr.keys());
   setStatus('done');
   setDisabled(false);
+  // Disabling the button dropped keyboard focus; put it back unless it has moved on
+  if (hadFocus && document.activeElement === document.body) sortBtn.focus({ preventScroll: true });
 }
 
 // ─── Display ──────────────────────────────────────────────────────────────────

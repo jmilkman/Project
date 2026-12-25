@@ -14,9 +14,9 @@
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg"/>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=arrow_forward,article,auto_fix_high,build,center_focus_strong,check,check_circle,close,cloud,code,content_copy,description,expand_more,fact_check,flag,help,leaderboard,location_on,menu,music_note,my_location,open_in_new,partly_cloudy_day,play_arrow,rainy,replay,search,shuffle,skip_next,stop,sunny,swap_horiz,terminal,thunderstorm,timer,tips_and_updates,upload_file,volume_off,volume_up,zoom_in&display=block" rel="stylesheet"/>
-  <link rel="stylesheet" href="css/styles.css"/>
+  <link rel="stylesheet" href="css/styles.css?v=2"/>
   <!-- Compiled Tailwind; stays last so it wins. Rebuild with: npm run build:css -->
-  <link rel="stylesheet" href="../../Main/css/site.css?v=2"/>
+  <link rel="stylesheet" href="../../Main/css/site.css?v=3"/>
 </head>
 <body class="bg-background text-on-background font-body overflow-hidden" style="height:100vh;">
 
@@ -40,11 +40,16 @@
   <main id="game-root" class="relative" style="height: calc(100vh - 64px); margin-top: 64px;">
 
     <!-- Layer 1: Full-viewport map -->
-    <div id="map-viewport">
+    <h1 class="sr-only">OSRS Location Guesser</h1>
+    <p id="game-status" class="sr-only" role="status"></p>
+    <div id="map-viewport" tabindex="0" role="application" aria-label="World map" aria-describedby="map-keys">
       <div id="map-draggable">
-        <img id="map-img" src="osrs_map.webp" alt="OSRS World Map" loading="eager"/>
+        <img id="map-img" src="osrs_map.webp" alt="" loading="eager"/>
       </div>
+      <!-- Shown while the map has keyboard focus: Enter drops the pin here -->
+      <div id="map-crosshair" aria-hidden="true"></div>
     </div>
+    <p id="map-keys" class="sr-only">Arrow keys move the map, plus and minus zoom, zero resets the view, and Enter places your guess at the center.</p>
 
     <!-- Reveal line (screen-space, above map, below panels) -->
     <svg id="reveal-line" class="hidden" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:11;overflow:visible;">
@@ -88,19 +93,19 @@
       </div>
 
       <!-- Clue image (click to enlarge) -->
-      <div id="clue-img-wrap" title="Click to enlarge">
+      <button type="button" id="clue-img-wrap" aria-label="Enlarge the location clue">
         <img id="clue-img" src="" alt="Location clue"/>
         <canvas id="clue-canvas" class="hidden"></canvas>
-        <div id="clue-zoom-hint">
-          <span class="material-symbols-outlined" style="font-size:14px">zoom_in</span>
+        <span id="clue-zoom-hint">
+          <span aria-hidden="true" class="material-symbols-outlined" style="font-size:14px">zoom_in</span>
           Click to enlarge
-        </div>
-      </div>
+        </span>
+      </button>
 
       <!-- Bottom controls -->
       <div class="px-3 py-2 flex items-center justify-between gap-2 border-t border-outline-variant/20">
         <span id="score-display">Score: 0</span>
-        <button id="hint-toggle">💡 Show Hint</button>
+        <button id="hint-toggle" aria-expanded="false" aria-controls="hint-wrap">💡 Show Hint</button>
       </div>
 
       <!-- Hint (hidden by default) -->
@@ -111,11 +116,11 @@
 
     <!-- Layer 3: Zoom Controls (bottom-right) -->
     <div id="zoom-controls" class="glass-panel absolute z-20 rounded-xl p-1.5 flex flex-col gap-1" style="bottom: 72px; right: 16px;">
-      <button id="zoom-in-btn"    class="zoom-btn" title="Zoom in">+</button>
-      <button id="zoom-reset-btn" class="zoom-btn" title="Reset view">
-        <span class="material-symbols-outlined">center_focus_strong</span>
+      <button id="zoom-in-btn"    class="zoom-btn" title="Zoom in" aria-label="Zoom in">+</button>
+      <button id="zoom-reset-btn" class="zoom-btn" title="Reset view" aria-label="Reset view">
+        <span aria-hidden="true" class="material-symbols-outlined">center_focus_strong</span>
       </button>
-      <button id="zoom-out-btn"   class="zoom-btn" title="Zoom out">−</button>
+      <button id="zoom-out-btn"   class="zoom-btn" title="Zoom out" aria-label="Zoom out">−</button>
     </div>
 
     <!-- Layer 4: Action Bar (bottom, full-width) -->
@@ -136,7 +141,7 @@
           </div>
         </div>
         <button id="submit-btn" disabled>
-          <span class="material-symbols-outlined text-base">flag</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-base">flag</span>
           Submit Guess
         </button>
       </div>
@@ -146,7 +151,7 @@
     <div id="reveal-panel" class="glass-panel absolute z-30 rounded-2xl p-5 hidden" style="top: 80px; right: 16px; width: 280px;">
       <div class="mb-3">
         <span class="text-[9px] font-label font-bold tracking-widest uppercase text-tertiary">Location</span>
-        <h3 id="reveal-location-name" class="text-lg font-headline font-bold text-on-surface mt-0.5"></h3>
+        <h2 id="reveal-location-name" class="text-lg font-headline font-bold text-on-surface mt-0.5"></h2>
       </div>
       <div class="mb-4">
         <span class="text-[9px] font-label font-bold tracking-widest uppercase text-on-surface-variant">Distance</span>
@@ -159,16 +164,17 @@
       </div>
       <button id="next-round-btn">
         Next Round
-        <span class="material-symbols-outlined text-base">arrow_forward</span>
+        <span aria-hidden="true" class="material-symbols-outlined text-base">arrow_forward</span>
       </button>
     </div>
 
     <!-- Lightbox -->
-    <div id="lightbox" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#060e20]/92 backdrop-blur-sm cursor-zoom-out">
+    <div id="lightbox" role="dialog" aria-modal="true" aria-label="Location clue" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#060e20]/92 backdrop-blur-sm cursor-zoom-out">
       <img id="lightbox-img" src="" alt="Location clue enlarged" style="max-width:90vw;max-height:85vh;object-fit:contain;border-radius:8px;box-shadow:0 0 60px rgba(0,0,0,0.8);"/>
-      <div style="position:absolute;top:20px;right:24px;color:#849396;font-family:'Inter',sans-serif;font-size:12px;letter-spacing:0.05em;">
-        Click anywhere to close
-      </div>
+      <button type="button" id="lightbox-close" class="absolute top-4 right-5 flex items-center gap-1.5 px-3 py-2 rounded-full text-sm text-on-surface-variant hover:text-on-surface transition-colors">
+        <span aria-hidden="true" class="material-symbols-outlined text-base">close</span>
+        Close
+      </button>
     </div>
 
     <!-- Loading Overlay -->
@@ -179,17 +185,17 @@
           <span></span><span></span><span></span>
         </div>
       </div>
-      <p class="text-on-surface-variant text-xs font-body opacity-60">Preparing Gielinor…</p>
+      <p class="text-on-surface-variant text-xs font-body">Preparing Gielinor…</p>
     </div>
 
   </main>
 
   <!-- ── Final Score Screen ──────────────────────────────────────────────── -->
-  <div id="final-screen" class="hidden fixed inset-0 z-50 bg-[#060e20]/92 backdrop-blur-xl flex items-center justify-center p-4">
+  <div id="final-screen" role="dialog" aria-labelledby="final-title" class="hidden fixed inset-0 z-50 bg-[#060e20]/92 backdrop-blur-xl flex items-center justify-center p-4">
     <div id="final-inner" class="glass-panel rounded-3xl p-8 max-w-md w-full text-center">
 
       <div class="text-[9px] font-label font-bold tracking-widest uppercase text-tertiary mb-2">Game Complete</div>
-      <h2 class="text-3xl font-headline font-bold text-on-surface mb-1">Final Score</h2>
+      <h2 id="final-title" tabindex="-1" class="text-3xl font-headline font-bold text-on-surface mb-1">Final Score</h2>
       <div id="final-total-display" class="my-4"></div>
       <div id="final-rating" class="text-sm font-headline font-semibold tracking-wide mb-6"></div>
 
@@ -197,14 +203,14 @@
       <div id="final-round-list" class="mb-6 text-left"></div>
 
       <button id="play-again-btn">
-        <span class="material-symbols-outlined text-base">replay</span>
+        <span aria-hidden="true" class="material-symbols-outlined text-base">replay</span>
         Play Again
       </button>
     </div>
   </div>
 
   <script src="js/locations.js?v=2"></script>
-  <script src="js/main.js?v=2"></script>
+  <script src="js/main.js?v=3"></script>
   <script src="../../Main/js/nav.js?v=1"></script>
 </body>
 </html>

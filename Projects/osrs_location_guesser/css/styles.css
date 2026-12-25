@@ -14,6 +14,20 @@
 #map-viewport.dragging {
   cursor: grabbing;
 }
+#map-viewport:focus-visible { outline-offset: -4px; }
+#map-crosshair {
+  display: none;
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 34px; height: 34px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background:
+    linear-gradient(#fff, #fff) center / 2px 100% no-repeat,
+    linear-gradient(#fff, #fff) center / 100% 2px no-repeat;
+  filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 2px #000);
+}
+#map-viewport:focus-visible #map-crosshair { display: block; }
 #map-draggable {
   position: relative;
   display: inline-block;
@@ -90,6 +104,7 @@
   transition: width 0.3s ease;
 }
 #clue-img-wrap {
+  display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
@@ -97,9 +112,11 @@
   background: #060e20;
   cursor: zoom-in;
 }
-#clue-img-wrap:hover #clue-zoom-hint {
+#clue-img-wrap:hover #clue-zoom-hint,
+#clue-img-wrap:focus-visible #clue-zoom-hint {
   opacity: 1;
 }
+#clue-img-wrap:focus-visible { outline-offset: -3px; }
 #clue-zoom-hint {
   position: absolute;
   inset: 0;
