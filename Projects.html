@@ -4,6 +4,13 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <title>Projects — Jordan Mielke</title>
+  <meta name="description" content="Web games, tools and team applications built by Jordan Mielke."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Projects — Jordan Mielke"/>
+  <meta property="og:description" content="Web games, tools and team applications built by Jordan Mielke."/>
+  <meta property="og:url" content="https://jmilkman.github.io/Project/Projects.html"/>
+  <meta property="og:image" content="https://jmilkman.github.io/Project/Main/img/header-img.png"/>
+  <meta name="twitter:card" content="summary"/>
   <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
@@ -118,7 +125,7 @@
       <!-- Tab interface -->
       <div class="inline-flex w-full max-w-xl border border-outline-variant/30 rounded-full overflow-hidden mb-0 bg-surface-container-low/50">
         <button class="tab-btn active flex-1 py-3.5 font-headline transition-all text-sm uppercase tracking-widest" onclick="filterCards('all', this)">All</button>
-        <button class="tab-btn flex-1 py-3.5 font-headline text-on-surface-variant hover:text-primary transition-all text-sm uppercase tracking-widest border-x border-outline-variant/30" onclick="filterCards('interactive', this)">Interactive</button>
+        <button class="tab-btn flex-1 py-3.5 font-headline text-on-surface-variant hover:text-primary transition-all text-sm uppercase tracking-widest border-x border-outline-variant/30" onclick="filterCards('interactive', this)">Apps</button>
         <button class="tab-btn flex-1 py-3.5 font-headline text-on-surface-variant hover:text-primary transition-all text-sm uppercase tracking-widest" onclick="filterCards('game', this)">Games</button>
       </div>
     </header>
@@ -293,6 +300,110 @@
           </div>
         </div>
       </a>
+
+      <!-- Agent Village -->
+      <div class="glass-card rounded-3xl overflow-hidden scroll-mt-28" id="agent-village" data-category="interactive">
+        <div class="aspect-[16/10] overflow-hidden relative border-b border-outline-variant/20 bg-surface-container-lowest flex items-center justify-center" aria-hidden="true">
+          <div class="absolute inset-0 bg-gradient-to-br from-primary-fixed-dim/10 to-transparent"></div>
+          <div class="z-10 flex flex-col items-center gap-4">
+            <div class="flex items-end gap-6">
+              <div class="flex flex-col items-center"><div class="w-0 h-0 border-x-[30px] border-x-transparent border-b-[24px] border-b-primary-fixed-dim"></div><div class="w-12 h-9 bg-surface-container-highest flex items-end justify-center"><div class="w-3 h-5 bg-surface-container-lowest"></div></div></div>
+              <div class="flex flex-col items-center"><div class="w-0 h-0 border-x-[30px] border-x-transparent border-b-[24px] border-b-tertiary-container"></div><div class="w-12 h-9 bg-surface-container-highest flex items-end justify-center"><div class="w-3 h-5 bg-surface-container-lowest"></div></div></div>
+              <div class="flex flex-col items-center"><div class="w-0 h-0 border-x-[30px] border-x-transparent border-b-[24px] border-b-secondary-container"></div><div class="w-12 h-9 bg-surface-container-highest flex items-end justify-center"><div class="w-3 h-5 bg-surface-container-lowest"></div></div></div>
+            </div>
+            <div class="flex gap-5">
+              <div class="w-5 h-4 rounded-t-full bg-tertiary-container"></div>
+              <div class="w-5 h-4 rounded-t-full bg-primary-fixed-dim"></div>
+              <div class="w-5 h-4 rounded-t-full bg-tertiary-container/50"></div>
+              <div class="w-5 h-4 rounded-t-full bg-secondary"></div>
+            </div>
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0b1326]/60 to-transparent pointer-events-none"></div>
+        </div>
+        <div class="p-8 text-left">
+          <span class="text-secondary font-label text-[10px] tracking-widest uppercase mb-2 block">Developer Tool</span>
+          <h3 class="text-2xl font-headline font-bold text-on-surface mb-2">Agent Village</h3>
+          <p class="text-on-surface-variant text-sm font-light leading-relaxed">
+            A pixel-art village that shows AI coding agents at work. Each agent is a slime that walks out when it starts a task, and a sidebar lets you message, stop or open any session.
+          </p>
+          <p class="mt-3 text-on-surface-variant text-sm font-light leading-relaxed">
+            <span class="text-secondary font-medium">My part:</span> solo project, including the server, the animated village and the automated tests.
+          </p>
+          <div class="mt-4 flex gap-2 flex-wrap">
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">JavaScript</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Node.js</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Canvas API</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PaMS -->
+      <div class="glass-card rounded-3xl overflow-hidden scroll-mt-28" id="pams" data-category="interactive">
+        <div class="aspect-[16/10] overflow-hidden relative border-b border-outline-variant/20 bg-surface-container-lowest flex items-center justify-center" aria-hidden="true">
+          <div class="absolute inset-0 bg-gradient-to-br from-primary-fixed-dim/10 to-transparent"></div>
+          <div class="z-10 w-60 h-32 rounded-lg overflow-hidden border border-outline-variant/40 flex">
+            <div class="w-12 bg-surface-container-high flex flex-col items-center gap-3 pt-4">
+              <div class="w-5 h-5 rounded-full bg-primary-fixed-dim/70"></div><div class="w-6 h-1.5 rounded-sm bg-on-surface-variant/40"></div><div class="w-6 h-1.5 rounded-sm bg-on-surface-variant/25"></div><div class="w-6 h-1.5 rounded-sm bg-on-surface-variant/25"></div>
+            </div>
+            <div class="flex-1 p-4 flex flex-col justify-between bg-surface-container-low">
+              <div class="flex items-center gap-3"><div class="w-4 h-4 rounded bg-primary-fixed-dim/60"></div><div class="h-2 w-20 rounded-sm bg-on-surface-variant/25"></div><div class="ml-auto h-2 w-6 rounded-sm bg-primary-fixed-dim/50"></div></div>
+              <div class="flex items-center gap-3"><div class="w-4 h-4 rounded bg-secondary-container"></div><div class="h-2 w-14 rounded-sm bg-on-surface-variant/25"></div><div class="ml-auto h-2 w-6 rounded-sm bg-primary-fixed-dim/50"></div></div>
+              <div class="flex items-center gap-3"><div class="w-4 h-4 rounded bg-primary-fixed-dim/60"></div><div class="h-2 w-24 rounded-sm bg-on-surface-variant/25"></div><div class="ml-auto h-2 w-6 rounded-sm bg-primary-fixed-dim/50"></div></div>
+              <div class="flex items-center gap-3"><div class="w-4 h-4 rounded bg-secondary-container"></div><div class="h-2 w-16 rounded-sm bg-on-surface-variant/25"></div><div class="ml-auto h-2 w-6 rounded-sm bg-primary-fixed-dim/50"></div></div>
+            </div>
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0b1326]/60 to-transparent pointer-events-none"></div>
+        </div>
+        <div class="p-8 text-left">
+          <span class="text-secondary font-label text-[10px] tracking-widest uppercase mb-2 block">Team Project</span>
+          <h3 class="text-2xl font-headline font-bold text-on-surface mb-2">Pantry Management System</h3>
+          <p class="text-on-surface-variant text-sm font-light leading-relaxed">
+            A web app for running a pantry: check members out, track inventory, log discarded items and report on what was taken. Built by a team of four for a software engineering course.
+          </p>
+          <p class="mt-3 text-on-surface-variant text-sm font-light leading-relaxed">
+            <span class="text-secondary font-medium">My part:</span> the app layout and navigation, the login flow and the first version of the checkout screen.
+          </p>
+          <div class="mt-4 flex gap-2 flex-wrap">
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">React</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Python</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Flask</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">SQLite</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Climate Watch -->
+      <div class="glass-card rounded-3xl overflow-hidden scroll-mt-28" id="climate-watch" data-category="interactive">
+        <div class="aspect-[16/10] overflow-hidden relative border-b border-outline-variant/20 bg-surface-container-lowest flex items-center justify-center" aria-hidden="true">
+          <div class="absolute inset-0 bg-gradient-to-br from-primary-fixed-dim/10 to-transparent"></div>
+          <div class="z-10 flex flex-col items-center gap-4">
+            <span class="material-symbols-outlined text-primary-fixed-dim" style="font-size:72px;font-variation-settings:'FILL' 1,'wght' 400">partly_cloudy_day</span>
+            <div class="flex gap-2">
+              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">sunny</span><div class="h-1 w-6 rounded-full bg-on-surface-variant/40"></div></div>
+              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">rainy</span><div class="h-1 w-4 rounded-full bg-on-surface-variant/40"></div></div>
+              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">thunderstorm</span><div class="h-1 w-3 rounded-full bg-on-surface-variant/40"></div></div>
+              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">cloud</span><div class="h-1 w-4 rounded-full bg-on-surface-variant/40"></div></div>
+              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">sunny</span><div class="h-1 w-6 rounded-full bg-on-surface-variant/40"></div></div>
+            </div>
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0b1326]/60 to-transparent pointer-events-none"></div>
+        </div>
+        <div class="p-8 text-left">
+          <span class="text-secondary font-label text-[10px] tracking-widest uppercase mb-2 block">Team Project</span>
+          <h3 class="text-2xl font-headline font-bold text-on-surface mb-2">Climate Watch</h3>
+          <p class="text-on-surface-variant text-sm font-light leading-relaxed">
+            A desktop weather app that looks up any ZIP code and shows current conditions and a five-day forecast. Built by a team of three.
+          </p>
+          <p class="mt-3 text-on-surface-variant text-sm font-light leading-relaxed">
+            <span class="text-secondary font-medium">My part:</span> the five-day forecast, much of the main screen, and fixes for search and error handling.
+          </p>
+          <div class="mt-4 flex gap-2 flex-wrap">
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Java</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">JavaFX</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">OpenWeather API</span>
+          </div>
+        </div>
+      </div>
 
     </div>
   </main>

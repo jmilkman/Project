@@ -306,7 +306,7 @@ function generateCanvasCrop(location) {
 
     const offscreen = new Image();
     offscreen.crossOrigin = 'anonymous';
-    offscreen.src = 'osrs_map.png';
+    offscreen.src = 'osrs_map.webp';
 
     offscreen.onload = () => {
       const cropFraction = location.cropZoom || 0.12;
