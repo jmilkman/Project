@@ -19,9 +19,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_forward,article,auto_fix_high,build,center_focus_strong,check,check_circle,close,cloud,code,content_copy,description,expand_more,fact_check,flag,help,leaderboard,location_on,menu,music_note,my_location,open_in_new,partly_cloudy_day,play_arrow,rainy,replay,search,shuffle,skip_next,stop,sunny,swap_horiz,terminal,thunderstorm,timer,tips_and_updates,upload_file,volume_off,volume_up,zoom_in&display=block" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=2" />
+  <link rel="stylesheet" href="css/styles.css?v=3" />
   <!-- Compiled Tailwind; stays last so it wins. Rebuild with: npm run build:css -->
-  <link rel="stylesheet" href="../../Main/css/resume-tailor.css?v=1"/>
+  <link rel="stylesheet" href="../../Main/css/resume-tailor.css?v=2"/>
 </head>
 
 <body class="bg-background text-on-surface font-body min-h-screen flex flex-col">
@@ -62,9 +62,9 @@
     <!-- ── Compact Steps Row ──────────────────────────────────────── -->
     <div class="flex max-sm:flex-col items-center justify-center gap-2 mb-4 text-xs font-label text-on-surface-variant">
       <span class="step-pill active">1 · Paste job description</span>
-      <span class="material-symbols-outlined text-outline-variant text-base max-sm:rotate-90">arrow_forward</span>
+      <span aria-hidden="true" class="material-symbols-outlined text-outline-variant text-base max-sm:rotate-90">arrow_forward</span>
       <span class="step-pill" id="step2-pill">2 · Copy the prompt</span>
-      <span class="material-symbols-outlined text-outline-variant text-base max-sm:rotate-90">arrow_forward</span>
+      <span aria-hidden="true" class="material-symbols-outlined text-outline-variant text-base max-sm:rotate-90">arrow_forward</span>
       <span class="step-pill" id="step3-pill">3 · Paste into ChatGPT</span>
     </div>
 
@@ -72,7 +72,7 @@
     <div class="glass-panel rounded-2xl p-6 mb-5">
 
       <!-- Job Description -->
-      <label class="block text-xs font-label font-semibold text-on-surface-variant uppercase tracking-wider mb-3">
+      <label for="input-job-text" class="block text-xs font-label font-semibold text-on-surface-variant uppercase tracking-wider mb-3">
         Job Description
       </label>
       <textarea
@@ -85,18 +85,18 @@
 
       <!-- Resume mode toggle -->
       <div class="mt-4">
-        <label class="block text-xs font-label font-semibold text-on-surface-variant uppercase tracking-wider mb-2 text-center">
+        <p id="resume-mode-label" class="block text-xs font-label font-semibold text-on-surface-variant uppercase tracking-wider mb-2 text-center">
           How will you share your resume with ChatGPT?
-        </label>
-        <div class="flex gap-2 justify-center">
+        </p>
+        <div role="radiogroup" aria-labelledby="resume-mode-label" class="flex gap-2 justify-center">
           <label id="pill-upload" class="radio-pill selected">
             <input type="radio" name="resume-mode" value="upload" checked />
-            <span class="material-symbols-outlined text-sm">upload_file</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-sm">upload_file</span>
             Upload file
           </label>
           <label id="pill-paste" class="radio-pill">
             <input type="radio" name="resume-mode" value="paste" />
-            <span class="material-symbols-outlined text-sm">article</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-sm">article</span>
             Paste as text
           </label>
         </div>
@@ -104,7 +104,7 @@
 
       <!-- Resume paste area (shown only when paste mode is selected) -->
       <div id="resume-paste-wrap" class="hidden mt-3">
-        <label class="block text-xs font-label font-semibold text-on-surface-variant uppercase tracking-wider mb-2">
+        <label for="input-resume-text" class="block text-xs font-label font-semibold text-on-surface-variant uppercase tracking-wider mb-2">
           Your Resume
         </label>
         <textarea
@@ -117,7 +117,7 @@
       </div>
 
       <button id="btn-generate" class="cta-primary w-full mt-4" disabled>
-        <span class="material-symbols-outlined text-base">auto_fix_high</span>
+        <span aria-hidden="true" class="material-symbols-outlined text-base">auto_fix_high</span>
         Generate Prompt
       </button>
     </div>
@@ -127,43 +127,45 @@
 
       <div class="flex items-center justify-between mb-1">
         <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-tertiary text-base">check_circle</span>
-          <h2 class="text-base font-headline font-semibold text-on-surface">Prompt Ready</h2>
+          <span aria-hidden="true" class="material-symbols-outlined text-tertiary text-base">check_circle</span>
+          <h2 id="output-title" tabindex="-1" class="text-base font-headline font-semibold text-on-surface">Prompt Ready</h2>
         </div>
         <span class="text-xs text-outline">Paste this into ChatGPT, then upload your resume</span>
       </div>
 
       <!-- Prompt output -->
       <div class="relative mt-3">
-        <pre id="prompt-output" class="prompt-text"></pre>
+        <pre id="prompt-output" class="prompt-text" tabindex="0" role="region" aria-label="Generated prompt"></pre>
         <button id="btn-copy-inline" class="absolute top-3 right-3 flex items-center gap-1.5 text-xs font-label font-semibold text-outline hover:text-primary-fixed-dim transition-colors bg-surface-container-high/80 px-3 py-1.5 rounded-full border border-outline-variant/30 hover:border-primary-fixed-dim/30">
-          <span class="material-symbols-outlined text-sm">content_copy</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-sm">content_copy</span>
           Copy
         </button>
       </div>
 
+      <p id="copy-status" class="sr-only" role="status"></p>
+
       <!-- Actions -->
       <div class="flex gap-3 mt-4 flex-wrap">
         <button id="btn-copy" class="cta-secondary flex-1" style="min-width:140px">
-          <span class="material-symbols-outlined text-sm">content_copy</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-sm">content_copy</span>
           Copy Prompt
         </button>
         <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" class="cta-primary flex-1" style="min-width:140px; text-decoration:none;">
-          <span class="material-symbols-outlined text-sm">open_in_new</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-sm">open_in_new</span>
           Open ChatGPT
         </a>
       </div>
 
       <!-- Tip -->
       <div class="flex items-start gap-2 mt-4 pt-4 border-t border-outline-variant/20">
-        <span class="material-symbols-outlined text-primary-fixed-dim/60 text-base mt-0.5 flex-shrink-0">tips_and_updates</span>
+        <span aria-hidden="true" class="material-symbols-outlined text-primary-fixed-dim/60 text-base mt-0.5 flex-shrink-0">tips_and_updates</span>
         <p id="output-tip" class="text-xs text-outline leading-relaxed"></p>
       </div>
     </div>
 
   </main>
 
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=2"></script>
   <script src="../../Main/js/nav.js?v=1"></script>
 </body>
 </html>

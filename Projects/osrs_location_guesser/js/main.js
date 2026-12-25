@@ -38,6 +38,13 @@ const zoomInBtn       = document.getElementById('zoom-in-btn');
 const zoomOutBtn      = document.getElementById('zoom-out-btn');
 const zoomResetBtn    = document.getElementById('zoom-reset-btn');
 
+const gameRoot    = document.getElementById('game-root');
+const gameStatus  = document.getElementById('game-status');
+const finalTitle  = document.getElementById('final-title');
+
+// Read out by screen readers
+function announce(text) { gameStatus.textContent = text; }
+
 // ── Game State ────────────────────────────────────────────────────────────────
 const STATE = {
   // game
@@ -265,7 +272,7 @@ function panMapToShowBoth(gx, gy, ax, ay) {
   const startScale = STATE.mapScale;
   const startX = STATE.mapX;
   const startY = STATE.mapY;
-  const duration = 600;
+  const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 600;
   const startTime = performance.now();
 
   function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
@@ -345,7 +352,8 @@ async function loadRound(roundIndex) {
   // Update UI
   roundNum.textContent = roundIndex + 1;
   updateRoundPips();
-  placementHint.textContent = 'Click the map to place your guess';
+  updatePlacementHint();
+  announce(`Round ${roundIndex + 1} of 5`);
   submitBtn.disabled = true;
 
   // Reset markers & line
@@ -359,6 +367,7 @@ async function loadRound(roundIndex) {
   hintText.textContent = loc.hint;
   hintWrap.classList.add('hidden');
   hintToggle.textContent = '💡 Show Hint';
+  hintToggle.setAttribute('aria-expanded', 'false');
 
   // Load clue image
   if (loc.image) {
@@ -410,6 +419,8 @@ function onSubmitGuess() {
   // Force reflow then add visible class for animation
   void revealPanel.offsetWidth;
   revealPanel.classList.add('visible');
+  announce(`${loc.name}. ${revealDistanceEl.textContent}. ${score} points.`);
+  nextRoundBtn.focus({ preventScroll: true });
 
   // Update pip
   updateRoundPips();
@@ -422,6 +433,7 @@ function onNextRound() {
     showFinalScreen();
   } else {
     loadRound(nextRound);
+    mapViewport.focus({ preventScroll: true });
   }
 }
 
@@ -441,7 +453,7 @@ function showFinalScreen() {
     row.className = 'round-result-row';
     row.innerHTML = `
       <span class="round-result-name">
-        <span style="color:#3b494c;margin-right:6px">#${i + 1}</span>${r.name}
+        <span style="color:#849396;margin-right:6px">#${i + 1}</span>${r.name}
       </span>
       <span class="round-result-score">${r.score.toLocaleString()}</span>
     `;
@@ -463,6 +475,8 @@ function showFinalScreen() {
   finalScreen.classList.remove('hidden');
   void finalScreen.offsetWidth;
   finalScreen.classList.add('visible');
+  gameRoot.inert = true;
+  finalTitle.focus({ preventScroll: true });
 }
 
 // ── Init Game ─────────────────────────────────────────────────────────────────
@@ -506,9 +520,50 @@ function onMapClick(clientX, clientY) {
 
   placeGuessMarker(normX, normY);
   submitBtn.disabled = false;
-  placementHint.textContent = 'Reposition by clicking again or submit your guess';
-
+  updatePlacementHint();
+  announce('Guess placed');
 }
+
+function updatePlacementHint() {
+  if (mapViewport.matches(':focus-visible')) {
+    placementHint.textContent = 'Arrow keys move, + and − zoom, Enter places your guess';
+  } else {
+    placementHint.textContent = STATE.guessPlaced
+      ? 'Reposition by clicking again or submit your guess'
+      : 'Click the map to place your guess';
+  }
+}
+
+// ── Keyboard ──────────────────────────────────────────────────────────────────
+mapViewport.addEventListener('focus', updatePlacementHint);
+mapViewport.addEventListener('blur', updatePlacementHint);
+
+mapViewport.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const step = e.shiftKey ? 240 : 60;
+  const pan = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+  const rect = mapViewport.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+
+  if (pan) {
+    STATE.mapX += pan[0];
+    STATE.mapY += pan[1];
+    clampTransform();
+    applyMapTransform();
+  } else if (e.key === '+' || e.key === '=') {
+    zoomAtPoint(centerX, centerY, STATE.mapScale * 1.35);
+  } else if (e.key === '-' || e.key === '_') {
+    zoomAtPoint(centerX, centerY, STATE.mapScale * 0.74);
+  } else if (e.key === '0') {
+    centerMapOnStart();
+  } else if (e.key === 'Enter' || e.key === ' ') {
+    if (!e.repeat) onMapClick(centerX, centerY);
+  } else {
+    return;
+  }
+  e.preventDefault();
+});
 
 // ── Pointer / Drag Events ─────────────────────────────────────────────────────
 mapViewport.addEventListener('pointerdown', (e) => {
@@ -603,33 +658,45 @@ hintToggle.addEventListener('click', () => {
   const visible = !hintWrap.classList.contains('hidden');
   hintWrap.classList.toggle('hidden', visible);
   hintToggle.textContent = visible ? '💡 Show Hint' : '🙈 Hide Hint';
+  hintToggle.setAttribute('aria-expanded', String(!visible));
 });
 
 // ── Game Buttons ──────────────────────────────────────────────────────────────
 submitBtn.addEventListener('click', onSubmitGuess);
 nextRoundBtn.addEventListener('click', onNextRound);
-playAgainBtn.addEventListener('click', initGame);
+playAgainBtn.addEventListener('click', () => {
+  gameRoot.inert = false;
+  initGame();
+  mapViewport.focus({ preventScroll: true });
+});
 
 // ── Lightbox ──────────────────────────────────────────────────────────────────
 const lightbox    = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 
+const lightboxClose = document.getElementById('lightbox-close');
+
 clueImgWrap.addEventListener('click', () => {
   if (!clueImg.src || !clueImg.complete || clueImg.naturalWidth === 0) return;
   lightboxImg.src = clueImg.src;
   lightbox.classList.remove('hidden');
+  lightboxClose.focus({ preventScroll: true });
 });
 
-lightbox.addEventListener('click', () => {
+function closeLightbox() {
+  if (lightbox.classList.contains('hidden')) return;
   lightbox.classList.add('hidden');
-  lightboxImg.src = '';
-});
+  lightboxImg.removeAttribute('src');
+  clueImgWrap.focus({ preventScroll: true });
+}
+
+// Clicks on the picture and the Close button end up here too
+lightbox.addEventListener('click', closeLightbox);
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    lightbox.classList.add('hidden');
-    lightboxImg.src = '';
-  }
+  if (lightbox.classList.contains('hidden')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'Tab') e.preventDefault();   // Close is the only control in here
 });
 
 // ── Window Resize ─────────────────────────────────────────────────────────────

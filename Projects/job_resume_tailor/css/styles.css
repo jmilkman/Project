@@ -10,6 +10,7 @@
 
 /* ── Radio Pills (resume mode toggle) ───────────────────────────── */
 .radio-pill {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -26,7 +27,9 @@
   user-select: none;
   white-space: nowrap;
 }
-.radio-pill input[type="radio"] { display: none; }
+/* Invisible but still reachable with the keyboard */
+.radio-pill input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.radio-pill:has(input:focus-visible) { outline: 2px solid #00daf3; outline-offset: 3px; }
 .radio-pill.selected {
   border-color: rgba(0, 218, 243, 0.5);
   background: rgba(0, 218, 243, 0.1);
@@ -45,7 +48,7 @@
   gap: 8px;
   padding: 14px 24px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #00daf3, #00818d);
+  background: linear-gradient(135deg, #00daf3, #00b0c2);
   color: #00363d;
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
@@ -107,7 +110,7 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   box-shadow: none;
 }
-.form-input::placeholder { color: rgba(132, 147, 150, 0.55) !important; }
+.form-input::placeholder { color: #849396 !important; }
 .form-input:focus {
   border-color: rgba(0, 218, 243, 0.5) !important;
   box-shadow: 0 0 0 3px rgba(0, 218, 243, 0.08) !important;

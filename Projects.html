@@ -30,16 +30,19 @@
       background-size: 40px 40px;
     }
     .tab-btn.active {
-      background: linear-gradient(to right, #00daf3, #00818d);
+      background: linear-gradient(to right, #00daf3, #00b0c2);
       color: #00363d;
       font-weight: 700;
     }
+    /* Drawn inside, because the rounded tab bar clips anything outside */
+    .tab-btn:focus-visible { outline-offset: -5px; border-radius: 9999px; }
+    .tab-btn.active:focus-visible { outline-color: #00363d; }
     /* Sorting visualizer preview bars */
     .preview-bar { background: rgba(0,218,243,0.35); border-radius: 2px 2px 0 0; }
     .preview-bar:nth-child(even) { background: rgba(0,218,243,0.55); }
   </style>
   <!-- Compiled Tailwind; stays last so it wins. Rebuild with: npm run build:css -->
-  <link rel="stylesheet" href="Main/css/site.css?v=2"/>
+  <link rel="stylesheet" href="Main/css/site.css?v=3"/>
 </head>
 <body class="bg-background text-on-background font-body selection:bg-primary-container selection:text-on-primary-container">
 
@@ -73,10 +76,10 @@
       </p>
 
       <!-- Tab interface -->
-      <div class="inline-flex w-full max-w-xl border border-outline-variant/30 rounded-full overflow-hidden mb-0 bg-surface-container-low/50">
-        <button class="tab-btn active flex-1 py-3.5 font-headline transition-all text-sm uppercase tracking-widest" onclick="filterCards('all', this)">All</button>
-        <button class="tab-btn flex-1 py-3.5 font-headline text-on-surface-variant hover:text-primary transition-all text-sm uppercase tracking-widest border-x border-outline-variant/30" onclick="filterCards('interactive', this)">Apps</button>
-        <button class="tab-btn flex-1 py-3.5 font-headline text-on-surface-variant hover:text-primary transition-all text-sm uppercase tracking-widest" onclick="filterCards('game', this)">Games</button>
+      <div role="group" aria-label="Filter projects" class="inline-flex w-full max-w-xl border border-outline-variant/30 rounded-full overflow-hidden mb-0 bg-surface-container-low/50">
+        <button type="button" aria-pressed="true" class="tab-btn active flex-1 py-3.5 font-headline transition-all text-sm uppercase tracking-widest" onclick="filterCards('all', this)">All</button>
+        <button type="button" aria-pressed="false" class="tab-btn flex-1 py-3.5 font-headline text-on-surface-variant hover:text-primary transition-all text-sm uppercase tracking-widest border-x border-outline-variant/30" onclick="filterCards('interactive', this)">Apps</button>
+        <button type="button" aria-pressed="false" class="tab-btn flex-1 py-3.5 font-headline text-on-surface-variant hover:text-primary transition-all text-sm uppercase tracking-widest" onclick="filterCards('game', this)">Games</button>
       </div>
     </header>
 
@@ -107,14 +110,14 @@
         </div>
         <div class="p-8 text-left">
           <span class="text-primary font-label text-[10px] tracking-widest uppercase mb-2 block">Interactive Tool</span>
-          <h3 class="text-2xl font-headline font-bold text-on-surface mb-2 group-hover:text-primary-fixed-dim transition-colors">Sorting Visualizer</h3>
+          <h2 class="text-2xl font-headline font-bold text-on-surface mb-2 group-hover:text-primary-fixed-dim transition-colors">Sorting Visualizer</h2>
           <p class="text-on-surface-variant text-sm font-light leading-relaxed">
             Real-time visualization of Bubble Sort, Merge Sort, Quick Sort and Heap Sort with adjustable speed controls and comparison metrics.
           </p>
           <div class="mt-4 flex gap-2 flex-wrap">
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">JavaScript</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Algorithms</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Data Structures</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">JavaScript</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Algorithms</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Data Structures</span>
           </div>
         </div>
       </a>
@@ -137,19 +140,19 @@
             <div class="w-1 h-5 bg-tertiary/70 rounded-full animate-[bounce_0.8s_ease-in-out_infinite]" style="animation-delay:0.8s"></div>
             <div class="w-1 h-11 bg-primary-fixed-dim/70 rounded-full animate-[bounce_0.8s_ease-in-out_infinite]" style="animation-delay:0.9s"></div>
           </div>
-          <span class="material-symbols-outlined absolute text-secondary/20 text-[120px]" style="font-variation-settings:'FILL' 1">music_note</span>
+          <span aria-hidden="true" class="material-symbols-outlined absolute text-secondary/20 text-[120px]" style="font-variation-settings:'FILL' 1">music_note</span>
           <div class="absolute inset-0 bg-gradient-to-t from-[#0b1326]/60 to-transparent pointer-events-none"></div>
         </div>
         <div class="p-8 text-left">
           <span class="text-secondary font-label text-[10px] tracking-widest uppercase mb-2 block">Music Game</span>
-          <h3 class="text-2xl font-headline font-bold text-on-surface mb-2 group-hover:text-secondary-fixed-dim transition-colors">Guess The Song</h3>
+          <h2 class="text-2xl font-headline font-bold text-on-surface mb-2 group-hover:text-secondary-fixed-dim transition-colors">Guess The Song</h2>
           <p class="text-on-surface-variant text-sm font-light leading-relaxed">
             An interactive music guessing game that challenges players to identify songs from short audio snippets with progressive difficulty.
           </p>
           <div class="mt-4 flex gap-2 flex-wrap">
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">JavaScript</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Spotify API</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Web Audio</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">JavaScript</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Spotify API</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Web Audio</span>
           </div>
         </div>
       </a>
@@ -172,13 +175,13 @@
         </div>
         <div class="p-8 text-left">
           <span class="text-secondary font-label text-[10px] tracking-widest uppercase mb-2 block">Music Game</span>
-          <h3 class="text-2xl font-headline font-bold text-on-surface mb-2 group-hover:text-secondary-fixed-dim transition-colors">Year Guesser</h3>
+          <h2 class="text-2xl font-headline font-bold text-on-surface mb-2 group-hover:text-secondary-fixed-dim transition-colors">Year Guesser</h2>
           <p class="text-on-surface-variant text-sm font-light leading-relaxed">
             A full-screen music video plays and you type the year the song came out. Five new songs every day, plus unlimited free play.
           </p>
           <div class="mt-4 flex gap-2 flex-wrap">
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">JavaScript</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">YouTube API</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">JavaScript</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">YouTube API</span>
           </div>
         </div>
       </a>
@@ -191,8 +194,8 @@
           <div class="absolute inset-0 opacity-20"
                style="background-image: repeating-linear-gradient(0deg,rgba(0,218,243,0.15) 0px,transparent 1px,transparent 40px),repeating-linear-gradient(90deg,rgba(0,218,243,0.15) 0px,transparent 1px,transparent 40px);">
           </div>
-          <span class="material-symbols-outlined z-10 text-[#00daf3]/70" style="font-size:80px;font-variation-settings:'FILL' 0,'wght' 300">my_location</span>
-          <span class="material-symbols-outlined absolute z-10 text-[#9affec]"
+          <span aria-hidden="true" class="material-symbols-outlined z-10 text-[#00daf3]/70" style="font-size:80px;font-variation-settings:'FILL' 0,'wght' 300">my_location</span>
+          <span aria-hidden="true" class="material-symbols-outlined absolute z-10 text-[#9affec]"
                 style="font-size:34px;font-variation-settings:'FILL' 1,'wght' 400;top:28%;left:56%">location_on</span>
           <div class="absolute inset-0 bg-gradient-to-br from-tertiary/5 to-transparent pointer-events-none"></div>
           <div class="absolute inset-0 bg-gradient-to-t from-[#0b1326]/60 to-transparent pointer-events-none"></div>
@@ -200,14 +203,14 @@
         </div>
         <div class="p-8 text-left">
           <span class="text-tertiary font-label text-[10px] tracking-widest uppercase mb-2 block">Geography Game</span>
-          <h3 class="text-2xl font-headline font-bold text-on-surface mb-2 group-hover:text-tertiary transition-colors">OSRS Location Guesser</h3>
+          <h2 class="text-2xl font-headline font-bold text-on-surface mb-2 group-hover:text-tertiary transition-colors">OSRS Location Guesser</h2>
           <p class="text-on-surface-variant text-sm font-light leading-relaxed">
             A GeoGuessr-style game set in Old School RuneScape. Pan the world map, drop a pin, and score points based on how close your guess is to the actual location.
           </p>
           <div class="mt-4 flex gap-2 flex-wrap">
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">JavaScript</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Canvas API</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">OSRS</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">JavaScript</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Canvas API</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">OSRS</span>
           </div>
         </div>
       </a>
@@ -232,21 +235,21 @@
             <div class="h-1.5 bg-on-surface-variant/15 rounded-sm w-full"></div>
             <div class="h-1.5 bg-on-surface-variant/15 rounded-sm w-5/6"></div>
           </div>
-          <span class="material-symbols-outlined absolute text-primary-fixed-dim/10 select-none pointer-events-none"
+          <span aria-hidden="true" class="material-symbols-outlined absolute text-primary-fixed-dim/10 select-none pointer-events-none"
                 style="font-size:110px;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 48">description</span>
           <div class="absolute inset-0 bg-gradient-to-t from-[#0b1326]/60 to-transparent pointer-events-none"></div>
         </div>
 
         <div class="p-8 text-left">
           <span class="text-primary-fixed-dim font-label text-[10px] tracking-widest uppercase mb-2 block">AI Tool</span>
-          <h3 class="text-2xl font-headline font-bold text-on-surface mb-2 group-hover:text-primary-fixed-dim transition-colors">Job Resume Tailor</h3>
+          <h2 class="text-2xl font-headline font-bold text-on-surface mb-2 group-hover:text-primary-fixed-dim transition-colors">Job Resume Tailor</h2>
           <p class="text-on-surface-variant text-sm font-light leading-relaxed">
             Paste a job description and get a ready-to-use prompt that has ChatGPT tailor your resume to it, without inventing experience you don't have.
           </p>
           <div class="mt-4 flex gap-2 flex-wrap">
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">JavaScript</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Prompt Design</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Clipboard API</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">JavaScript</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Prompt Design</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Clipboard API</span>
           </div>
         </div>
       </a>
@@ -272,7 +275,7 @@
         </div>
         <div class="p-8 text-left">
           <span class="text-secondary font-label text-[10px] tracking-widest uppercase mb-2 block">Developer Tool</span>
-          <h3 class="text-2xl font-headline font-bold text-on-surface mb-2">Agent Village</h3>
+          <h2 class="text-2xl font-headline font-bold text-on-surface mb-2">Agent Village</h2>
           <p class="text-on-surface-variant text-sm font-light leading-relaxed">
             A pixel-art village that shows AI coding agents at work. Each agent is a slime that walks out when it starts a task, and a sidebar lets you message, stop or open any session.
           </p>
@@ -280,10 +283,10 @@
             <span class="text-secondary font-medium">My part:</span> solo project built with Claude Code, including the server, the animated village and the automated tests.
           </p>
           <div class="mt-4 flex gap-2 flex-wrap">
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">JavaScript</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Node.js</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Canvas API</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Claude Code</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">JavaScript</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Node.js</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Canvas API</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Claude Code</span>
           </div>
           <a href="https://github.com/jmilkman/agent-village" target="_blank" rel="noopener noreferrer" class="mt-6 inline-block text-sm text-primary-fixed-dim font-medium underline underline-offset-4 decoration-primary-fixed-dim/30 hover:text-primary">View the code on GitHub</a>
         </div>
@@ -308,7 +311,7 @@
         </div>
         <div class="p-8 text-left">
           <span class="text-secondary font-label text-[10px] tracking-widest uppercase mb-2 block">Team Project</span>
-          <h3 class="text-2xl font-headline font-bold text-on-surface mb-2">Pantry Management System</h3>
+          <h2 class="text-2xl font-headline font-bold text-on-surface mb-2">Pantry Management System</h2>
           <p class="text-on-surface-variant text-sm font-light leading-relaxed">
             A web app for running a pantry: check members out, track inventory, log discarded items and report on what was taken. Built by a team of four for a software engineering course.
           </p>
@@ -316,10 +319,10 @@
             <span class="text-secondary font-medium">My part:</span> the app layout and navigation, the login flow and the first version of the checkout screen.
           </p>
           <div class="mt-4 flex gap-2 flex-wrap">
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">React</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Python</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Flask</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">SQLite</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">React</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Python</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Flask</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">SQLite</span>
           </div>
           <a href="https://github.com/traceytreat/PaMS" target="_blank" rel="noopener noreferrer" class="mt-6 inline-block text-sm text-primary-fixed-dim font-medium underline underline-offset-4 decoration-primary-fixed-dim/30 hover:text-primary">View the team's code on GitHub</a>
         </div>
@@ -330,20 +333,20 @@
         <div class="aspect-[16/10] overflow-hidden relative border-b border-outline-variant/20 bg-surface-container-lowest flex items-center justify-center" aria-hidden="true">
           <div class="absolute inset-0 bg-gradient-to-br from-primary-fixed-dim/10 to-transparent"></div>
           <div class="z-10 flex flex-col items-center gap-4">
-            <span class="material-symbols-outlined text-primary-fixed-dim" style="font-size:72px;font-variation-settings:'FILL' 1,'wght' 400">partly_cloudy_day</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-primary-fixed-dim" style="font-size:72px;font-variation-settings:'FILL' 1,'wght' 400">partly_cloudy_day</span>
             <div class="flex gap-2">
-              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">sunny</span><div class="h-1 w-6 rounded-full bg-on-surface-variant/40"></div></div>
-              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">rainy</span><div class="h-1 w-4 rounded-full bg-on-surface-variant/40"></div></div>
-              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">thunderstorm</span><div class="h-1 w-3 rounded-full bg-on-surface-variant/40"></div></div>
-              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">cloud</span><div class="h-1 w-4 rounded-full bg-on-surface-variant/40"></div></div>
-              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">sunny</span><div class="h-1 w-6 rounded-full bg-on-surface-variant/40"></div></div>
+              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">sunny</span><div class="h-1 w-6 rounded-full bg-on-surface-variant/40"></div></div>
+              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">rainy</span><div class="h-1 w-4 rounded-full bg-on-surface-variant/40"></div></div>
+              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">thunderstorm</span><div class="h-1 w-3 rounded-full bg-on-surface-variant/40"></div></div>
+              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">cloud</span><div class="h-1 w-4 rounded-full bg-on-surface-variant/40"></div></div>
+              <div class="w-10 py-2 rounded-lg bg-surface-container-high flex flex-col items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-primary-fixed-dim" style="font-size:18px">sunny</span><div class="h-1 w-6 rounded-full bg-on-surface-variant/40"></div></div>
             </div>
           </div>
           <div class="absolute inset-0 bg-gradient-to-t from-[#0b1326]/60 to-transparent pointer-events-none"></div>
         </div>
         <div class="p-8 text-left">
           <span class="text-secondary font-label text-[10px] tracking-widest uppercase mb-2 block">Team Project</span>
-          <h3 class="text-2xl font-headline font-bold text-on-surface mb-2">Climate Watch</h3>
+          <h2 class="text-2xl font-headline font-bold text-on-surface mb-2">Climate Watch</h2>
           <p class="text-on-surface-variant text-sm font-light leading-relaxed">
             A desktop weather app that looks up any ZIP code and shows current conditions and a five-day forecast. Built by a team of three.
           </p>
@@ -351,9 +354,9 @@
             <span class="text-secondary font-medium">My part:</span> the five-day forecast, much of the main screen, and fixes for search and error handling.
           </p>
           <div class="mt-4 flex gap-2 flex-wrap">
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Java</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">JavaFX</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">OpenWeather API</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">Java</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">JavaFX</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-on-surface-variant uppercase tracking-wider font-label">OpenWeather API</span>
           </div>
         </div>
       </div>
@@ -366,12 +369,12 @@
     <div class="flex flex-col md:flex-row justify-between items-center gap-6 max-w-7xl mx-auto text-sm tracking-wide">
       <div class="font-headline font-black text-[#c3f5ff] text-lg uppercase tracking-tighter">Jordan Mielke</div>
       <div class="flex flex-wrap justify-center gap-x-6 sm:gap-x-10 gap-y-2 font-body">
-        <a href="index.html"    class="text-slate-500 hover:text-[#00daf3] transition-colors duration-200">Home</a>
-        <a href="About.html"    class="text-slate-500 hover:text-[#00daf3] transition-colors duration-200">Skills</a>
-        <a href="https://www.linkedin.com/in/jordan-mielke/" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-[#00daf3] transition-colors duration-200">LinkedIn</a>
-        <a href="https://github.com/jmilkman" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-[#00daf3] transition-colors duration-200">GitHub</a>
+        <a href="index.html"    class="text-slate-400 hover:text-[#00daf3] transition-colors duration-200">Home</a>
+        <a href="About.html"    class="text-slate-400 hover:text-[#00daf3] transition-colors duration-200">Skills</a>
+        <a href="https://www.linkedin.com/in/jordan-mielke/" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-[#00daf3] transition-colors duration-200">LinkedIn</a>
+        <a href="https://github.com/jmilkman" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-[#00daf3] transition-colors duration-200">GitHub</a>
       </div>
-      <div class="text-slate-500 opacity-80 uppercase tracking-tighter text-xs font-body">© 2026 JORDAN MIELKE. ALL RIGHTS RESERVED.</div>
+      <div class="text-slate-400 uppercase tracking-tighter text-xs font-body">© 2026 JORDAN MIELKE. ALL RIGHTS RESERVED.</div>
     </div>
   </footer>
 
@@ -381,6 +384,7 @@
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.classList.remove('active');
         b.classList.add('text-on-surface-variant');
+        b.setAttribute('aria-pressed', String(b === btn));
       });
       btn.classList.add('active');
       btn.classList.remove('text-on-surface-variant');

@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=arrow_forward,article,auto_fix_high,build,center_focus_strong,check,check_circle,close,cloud,code,content_copy,description,expand_more,fact_check,flag,help,leaderboard,location_on,menu,music_note,my_location,open_in_new,partly_cloudy_day,play_arrow,rainy,replay,search,shuffle,skip_next,stop,sunny,swap_horiz,terminal,thunderstorm,timer,tips_and_updates,upload_file,volume_off,volume_up,zoom_in&display=block" rel="stylesheet"/>
   <link href="css/styles.css?v=3" rel="stylesheet"/>
   <!-- Compiled Tailwind; stays last so it wins. Rebuild with: npm run build:css -->
-  <link rel="stylesheet" href="../../Main/css/music-games.css?v=1"/>
+  <link rel="stylesheet" href="../../Main/css/music-games.css?v=2"/>
 </head>
 <body class="bg-background text-on-surface font-body overflow-hidden">
 
@@ -81,7 +81,7 @@
         </div>
         <div class="hud-right">
           <span class="hud-score"><span id="score">0</span> pts</span>
-          <button type="button" id="muteBtn" class="icon-btn" aria-label="Mute" title="Mute"><span class="material-symbols-outlined">volume_up</span></button>
+          <button type="button" id="muteBtn" class="icon-btn" aria-label="Mute" title="Mute"><span aria-hidden="true" class="material-symbols-outlined">volume_up</span></button>
           <input id="volume" type="range" min="0" max="100" aria-label="Volume"/>
         </div>
       </div>
@@ -118,7 +118,7 @@
 
         <div class="reveal-actions" id="revealActions" hidden>
           <a id="ytLink" class="yt-link" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
-          <button type="button" id="nextBtn" class="btn btn-light btn-lg">Next song</button>
+          <button type="button" id="nextBtn" aria-describedby="reveal" class="btn btn-light btn-lg">Next song</button>
         </div>
       </div>
     </section>
@@ -127,7 +127,7 @@
     <section id="endScreen" class="screen screen-center" hidden>
       <div class="results">
         <p id="endMode" class="fine"></p>
-        <h2 class="final"><span id="finalScore">0</span><small> / 5,000</small></h2>
+        <h2 id="finalTitle" tabindex="-1" class="final"><span class="sr-only">Final score: </span><span id="finalScore">0</span><small> / 5,000</small></h2>
         <ol id="resultList" class="result-list"></ol>
         <div class="start-actions">
           <button type="button" id="shareBtn" class="btn btn-light">Share result</button>
@@ -142,7 +142,7 @@
 
   <script src="js/songs.js?v=1"></script>
   <script src="../shared/confetti.js?v=1"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="js/main.js?v=5"></script>
   <script src="../../Main/js/nav.js?v=1"></script>
 </body>
 </html>
