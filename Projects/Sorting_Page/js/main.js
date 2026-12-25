@@ -1,335 +1,219 @@
-// ─── State ────────────────────────────────────────────────────────────────────
-const slider        = document.getElementById('slider');
-const slider2       = document.getElementById('slider2');
-const sliderVal     = document.getElementById('slider-val');
-const slider2Val    = document.getElementById('slider2-val');
-const algoSelect    = document.getElementById('algo');
-const sortBtn       = document.getElementById('sort_btn');
-const randomizeBtn  = document.getElementById('randomize_array_btn');
-const barsContainer = document.getElementById('bars_container');
-const swapsEl       = document.getElementById('swaps-count');
-const timeEl        = document.getElementById('time-display');
-const checksEl      = document.getElementById('checks-count');
-const statusDot     = document.getElementById('status-dot');
-const statusText    = document.getElementById('status-text');
-const algoLabel     = document.getElementById('algo-label');
-const complexityLabel = document.getElementById('complexity-label');
+const $ = id => document.getElementById(id);
 
-let numOfBars  = parseInt(slider.value);
-let speedMs    = parseInt(slider2.value);
-let arr        = [];
-let isSorting  = false;
-let swaps      = 0;
-let checks     = 0;
-let startTime  = null;
-let timerHandle= null;
+const lengthSlider = $('slider');
+const delaySlider  = $('slider2');
+const algoSelect   = $('algo');
+const sortBtn      = $('sort_btn');
+const randomizeBtn = $('randomize_array_btn');
+const barsBox      = $('bars_container');
 
-const COMPLEXITY = {
-  bubble: 'O(n²) avg',
-  merge:  'O(n log n)',
-  quick:  'O(n log n) avg',
-  heap:   'O(n log n)',
+const ALGORITHMS = {
+  bubble: { name: 'Bubble Sort', complexity: 'O(n²) avg',      sort: bubbleSort },
+  merge:  { name: 'Merge Sort',  complexity: 'O(n log n)',     sort: mergeSort },
+  quick:  { name: 'Quick Sort',  complexity: 'O(n log n) avg', sort: quickSort },
+  heap:   { name: 'Heap Sort',   complexity: 'O(n log n)',     sort: heapSort },
 };
 
-const ALGO_NAMES = {
-  bubble: 'Bubble Sort',
-  merge:  'Merge Sort',
-  quick:  'Quick Sort',
-  heap:   'Heap Sort',
+const STATUS = {
+  idle:    { text: 'State: Idle',     dot: 'bg-outline' },
+  running: { text: 'State: Running',  dot: 'bg-primary-container animate-pulse' },
+  done:    { text: 'State: Complete', dot: 'bg-secondary-container' },
 };
 
-// ─── Init ──────────────────────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-  arr = createRandomArray();
-  renderBars(arr);
-  updateSliderLabels();
-});
+let arr    = [];   // the values being shown
+let bars   = [];   // bars[i] is the element for arr[i]
+let swaps  = 0;
+let checks = 0;
 
-slider.addEventListener('input', () => {
-  if (isSorting) return;
-  numOfBars = parseInt(slider.value);
-  arr = createRandomArray();
-  renderBars(arr);
-  updateSliderLabels();
-});
+// ─── Controls ─────────────────────────────────────────────────────────────────
+lengthSlider.addEventListener('input', newArray);
+randomizeBtn.addEventListener('click', newArray);
+delaySlider.addEventListener('input', showSettings);
+algoSelect.addEventListener('change', showSettings);
+sortBtn.addEventListener('click', startSort);
 
-slider2.addEventListener('input', () => {
-  speedMs = parseInt(slider2.value);
-  updateSliderLabels();
-});
+showSettings();
+newArray();
 
-algoSelect.addEventListener('change', () => {
-  if (isSorting) return;
-  complexityLabel.textContent = COMPLEXITY[algoSelect.value] || '';
-  algoLabel.textContent = ALGO_NAMES[algoSelect.value] || '';
-});
-
-randomizeBtn.addEventListener('click', () => {
-  if (isSorting) return;
-  arr = createRandomArray();
-  renderBars(arr);
-  resetMetrics();
-});
-
-sortBtn.addEventListener('click', () => {
-  if (isSorting) return;
-  startSort();
-});
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-function createRandomArray() {
-  return Array.from({ length: numOfBars }, () => Math.floor(Math.random() * 95) + 5);
-}
-
-function renderBars(array, colors = {}) {
-  barsContainer.innerHTML = '';
-  array.forEach((val, i) => {
+function newArray() {
+  arr = Array.from({ length: Number(lengthSlider.value) }, () => Math.floor(Math.random() * 95) + 5);
+  bars = arr.map(value => {
     const bar = document.createElement('div');
-    bar.classList.add('bar');
-    bar.style.height = val + '%';
-    if (colors[i]) bar.classList.add(colors[i]);
-    barsContainer.appendChild(bar);
+    bar.className = 'bar';
+    bar.style.height = value + '%';
+    return bar;
   });
+  barsBox.replaceChildren(...bars);
+  $('slider-val').textContent = `${arr.length} pts`;
+  resetMetrics();
+  setStatus('idle');
 }
 
-function getBars() {
-  return Array.from(barsContainer.querySelectorAll('.bar'));
-}
-
-function sleep() {
-  return new Promise(resolve => setTimeout(resolve, speedMs));
-}
-
-function updateSliderLabels() {
-  sliderVal.textContent  = `${slider.value} pts`;
-  slider2Val.textContent = `${slider2.value}ms`;
-}
-
-function resetMetrics() {
-  swaps  = 0;
-  checks = 0;
-  swapsEl.textContent  = '0';
-  checksEl.textContent = '0';
-  timeEl.textContent   = '00:00';
-  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
-}
-
-function setStatus(state) {
-  if (state === 'running') {
-    statusDot.className  = 'w-2 h-2 rounded-full bg-primary-container animate-pulse';
-    statusText.textContent = 'State: Running';
-  } else if (state === 'done') {
-    statusDot.className  = 'w-2 h-2 rounded-full bg-secondary-container';
-    statusText.textContent = 'State: Complete';
-  } else {
-    statusDot.className  = 'w-2 h-2 rounded-full bg-outline';
-    statusText.textContent = 'State: Idle';
-  }
-}
-
-function startTimer() {
-  startTime = Date.now();
-  timerHandle = setInterval(() => {
-    const elapsed = Math.floor((Date.now() - startTime) / 1000);
-    const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
-    const s = String(elapsed % 60).padStart(2, '0');
-    timeEl.textContent = `${m}:${s}`;
-  }, 500);
+function showSettings() {
+  const { name, complexity } = ALGORITHMS[algoSelect.value];
+  $('slider2-val').textContent = `${delaySlider.value}ms`;
+  $('algo-label').textContent = name;
+  $('complexity-label').textContent = complexity;
 }
 
 async function startSort() {
-  isSorting = true;
+  const controls = [lengthSlider, algoSelect, randomizeBtn, sortBtn];
+  const setDisabled = off => controls.forEach(c => { c.disabled = off; c.classList.toggle('opacity-50', off); });
+
+  setDisabled(true);
   resetMetrics();
   setStatus('running');
-  sortBtn.disabled = true;
-  sortBtn.classList.add('opacity-50');
-  algoLabel.textContent = ALGO_NAMES[algoSelect.value] || '';
-  startTimer();
+  mark('', ...arr.keys());
+  const started = Date.now();
+  const timer = setInterval(() => showTime(Date.now() - started), 500);
 
-  const copy = [...arr];
+  await ALGORITHMS[algoSelect.value].sort();
 
-  switch (algoSelect.value) {
-    case 'bubble': await bubbleSort(copy); break;
-    case 'merge':  await mergeSort(copy, 0, copy.length - 1); break;
-    case 'quick':  await quickSort(copy, 0, copy.length - 1); break;
-    case 'heap':   await heapSort(copy); break;
-    default:       await bubbleSort(copy);
-  }
-
-  // Mark all as sorted
-  getBars().forEach(b => { b.className = 'bar sorted'; });
-  arr = copy;
-  clearInterval(timerHandle);
+  clearInterval(timer);
+  showTime(Date.now() - started);
+  mark('sorted', ...arr.keys());
   setStatus('done');
-  isSorting = false;
-  sortBtn.disabled = false;
-  sortBtn.classList.remove('opacity-50');
+  setDisabled(false);
 }
 
-// ─── Color helpers ────────────────────────────────────────────────────────────
-function highlight(bars, indices, cls) {
-  indices.forEach(i => {
-    if (bars[i]) {
-      bars[i].className = 'bar ' + cls;
-    }
-  });
+// ─── Display ──────────────────────────────────────────────────────────────────
+function setStatus(state) {
+  $('status-dot').className = 'w-2 h-2 rounded-full ' + STATUS[state].dot;
+  $('status-text').textContent = STATUS[state].text;
 }
 
-function resetColor(bars, indices) {
-  indices.forEach(i => {
-    if (bars[i]) bars[i].className = 'bar';
-  });
+function showTime(ms) {
+  const seconds = Math.floor(ms / 1000);
+  const pad = n => String(n).padStart(2, '0');
+  $('time-display').textContent = `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+}
+
+function resetMetrics() {
+  swaps = checks = 0;
+  $('swaps-count').textContent = $('checks-count').textContent = '0';
+  showTime(0);
+}
+
+function countCheck() { $('checks-count').textContent = (++checks).toLocaleString(); }
+function countSwap()  { $('swaps-count').textContent  = (++swaps).toLocaleString(); }
+
+// ─── Steps the sorts are built from ───────────────────────────────────────────
+// Colour bars: 'comparing', 'pivot', 'sorted', or '' for the normal colour.
+function mark(cls, ...indices) {
+  for (const i of indices) bars[i].className = cls ? `bar ${cls}` : 'bar';
+}
+
+// Reads the slider each time, so the speed can change mid-sort.
+function pause() {
+  return new Promise(resolve => setTimeout(resolve, Number(delaySlider.value)));
+}
+
+function setValue(i, value) {
+  arr[i] = value;
+  bars[i].style.height = value + '%';
+}
+
+function swap(i, j) {
+  const old = arr[i];
+  setValue(i, arr[j]);
+  setValue(j, old);
+  countSwap();
 }
 
 // ─── Bubble Sort ──────────────────────────────────────────────────────────────
-async function bubbleSort(array) {
-  const bars = getBars();
-  const n = array.length;
-  for (let i = 0; i < n - 1; i++) {
-    for (let j = 0; j < n - i - 1; j++) {
-      checks++;
-      checksEl.textContent = checks.toLocaleString();
-      highlight(bars, [j, j + 1], 'comparing');
-      await sleep();
-
-      if (array[j] > array[j + 1]) {
-        [array[j], array[j + 1]] = [array[j + 1], array[j]];
-        bars[j].style.height     = array[j] + '%';
-        bars[j + 1].style.height = array[j + 1] + '%';
-        swaps++;
-        swapsEl.textContent = swaps.toLocaleString();
-        await sleep();
+async function bubbleSort() {
+  for (let end = arr.length - 1; end > 0; end--) {
+    for (let j = 0; j < end; j++) {
+      countCheck();
+      mark('comparing', j, j + 1);
+      await pause();
+      if (arr[j] > arr[j + 1]) {
+        swap(j, j + 1);
+        await pause();
       }
-      resetColor(bars, [j, j + 1]);
+      mark('', j, j + 1);
     }
-    bars[n - 1 - i].className = 'bar sorted';
+    mark('sorted', end);
   }
-  bars[0].className = 'bar sorted';
 }
 
 // ─── Merge Sort ───────────────────────────────────────────────────────────────
-async function mergeSort(array, left, right) {
+async function mergeSort(left = 0, right = arr.length - 1) {
   if (left >= right) return;
   const mid = Math.floor((left + right) / 2);
-  await mergeSort(array, left, mid);
-  await mergeSort(array, mid + 1, right);
-  await merge(array, left, mid, right);
+  await mergeSort(left, mid);
+  await mergeSort(mid + 1, right);
+  await merge(left, mid, right);
 }
 
-async function merge(array, left, mid, right) {
-  const bars = getBars();
-  const leftPart  = array.slice(left,  mid + 1);
-  const rightPart = array.slice(mid + 1, right + 1);
+async function merge(left, mid, right) {
+  const a = arr.slice(left, mid + 1);
+  const b = arr.slice(mid + 1, right + 1);
   let i = 0, j = 0, k = left;
 
-  while (i < leftPart.length && j < rightPart.length) {
-    checks++;
-    checksEl.textContent = checks.toLocaleString();
-    highlight(bars, [k], 'comparing');
-    await sleep();
-
-    if (leftPart[i] <= rightPart[j]) {
-      array[k] = leftPart[i++];
+  while (i < a.length && j < b.length) {
+    countCheck();
+    mark('comparing', k);
+    await pause();
+    if (a[i] <= b[j]) {
+      setValue(k, a[i++]);
     } else {
-      array[k] = rightPart[j++];
-      swaps++;
-      swapsEl.textContent = swaps.toLocaleString();
+      setValue(k, b[j++]);
+      countSwap();
     }
-    bars[k].style.height = array[k] + '%';
-    resetColor(bars, [k]);
-    k++;
+    mark('', k++);
   }
-  while (i < leftPart.length) {
-    array[k] = leftPart[i++];
-    bars[k].style.height = array[k] + '%';
-    k++;
-  }
-  while (j < rightPart.length) {
-    array[k] = rightPart[j++];
-    bars[k].style.height = array[k] + '%';
-    k++;
-  }
+  // One side is used up; the rest of the other is already in order
+  while (i < a.length) setValue(k++, a[i++]);
+  while (j < b.length) setValue(k++, b[j++]);
 }
 
 // ─── Quick Sort ───────────────────────────────────────────────────────────────
-async function quickSort(array, low, high) {
-  if (low < high) {
-    const pi = await partition(array, low, high);
-    await quickSort(array, low, pi - 1);
-    await quickSort(array, pi + 1, high);
-  }
+async function quickSort(low = 0, high = arr.length - 1) {
+  if (low >= high) return;
+  const p = await partition(low, high);
+  await quickSort(low, p - 1);
+  await quickSort(p + 1, high);
 }
 
-async function partition(array, low, high) {
-  const bars = getBars();
-  const pivot = array[high];
-  highlight(bars, [high], 'pivot');
-  let i = low - 1;
-
+async function partition(low, high) {
+  mark('pivot', high);
+  let boundary = low;   // everything before this is smaller than the pivot
   for (let j = low; j < high; j++) {
-    checks++;
-    checksEl.textContent = checks.toLocaleString();
-    highlight(bars, [j], 'comparing');
-    await sleep();
-
-    if (array[j] < pivot) {
-      i++;
-      [array[i], array[j]] = [array[j], array[i]];
-      bars[i].style.height = array[i] + '%';
-      bars[j].style.height = array[j] + '%';
-      swaps++;
-      swapsEl.textContent = swaps.toLocaleString();
-    }
-    resetColor(bars, [j]);
+    countCheck();
+    mark('comparing', j);
+    await pause();
+    if (arr[j] < arr[high]) swap(boundary++, j);
+    mark('', j);
   }
-  [array[i + 1], array[high]] = [array[high], array[i + 1]];
-  bars[i + 1].style.height = array[i + 1] + '%';
-  bars[high].style.height  = array[high] + '%';
-  swaps++;
-  swapsEl.textContent = swaps.toLocaleString();
-  resetColor(bars, [high]);
-  return i + 1;
+  swap(boundary, high);
+  mark('', high);
+  return boundary;
 }
 
 // ─── Heap Sort ────────────────────────────────────────────────────────────────
-async function heapSort(array) {
-  const n = array.length;
-  for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
-    await heapify(array, n, i);
-  }
-  for (let i = n - 1; i > 0; i--) {
-    const bars = getBars();
-    [array[0], array[i]] = [array[i], array[0]];
-    bars[0].style.height = array[0] + '%';
-    bars[i].style.height = array[i] + '%';
-    bars[i].className = 'bar sorted';
-    swaps++;
-    swapsEl.textContent = swaps.toLocaleString();
-    await heapify(array, i, 0);
+async function heapSort() {
+  for (let i = Math.floor(arr.length / 2) - 1; i >= 0; i--) await siftDown(i, arr.length);
+  for (let end = arr.length - 1; end > 0; end--) {
+    swap(0, end);
+    mark('sorted', end);
+    await siftDown(0, end);
   }
 }
 
-async function heapify(array, n, i) {
-  const bars = getBars();
+// Move arr[i] down until both its children, within the first `size` items, are smaller.
+async function siftDown(i, size) {
   let largest = i;
-  const l = 2 * i + 1;
-  const r = 2 * i + 2;
-
-  checks++;
-  checksEl.textContent = checks.toLocaleString();
-
-  if (l < n && array[l] > array[largest]) largest = l;
-  if (r < n && array[r] > array[largest]) largest = r;
-
-  if (largest !== i) {
-    highlight(bars, [i, largest], 'comparing');
-    await sleep();
-    [array[i], array[largest]] = [array[largest], array[i]];
-    bars[i].style.height       = array[i] + '%';
-    bars[largest].style.height = array[largest] + '%';
-    swaps++;
-    swapsEl.textContent = swaps.toLocaleString();
-    resetColor(bars, [i, largest]);
-    await heapify(array, n, largest);
+  for (const child of [2 * i + 1, 2 * i + 2]) {
+    if (child >= size) continue;
+    countCheck();
+    if (arr[child] > arr[largest]) largest = child;
   }
+  if (largest === i) return;
+
+  mark('comparing', i, largest);
+  await pause();
+  swap(i, largest);
+  mark('', i, largest);
+  await siftDown(largest, size);
 }
