@@ -89,11 +89,11 @@
   <!-- Top Nav -->
   <nav class="fixed top-0 w-full z-50 bg-[#0b1326]/80 backdrop-blur-xl border-b border-[#00daf3]/10 shadow-[0_0_20px_rgba(0,229,255,0.05)]">
     <div class="flex justify-between items-center px-8 py-4 max-w-full mx-auto">
-      <a href="index.html" class="text-2xl font-bold tracking-tighter text-[#c3f5ff] font-headline hover:text-[#00daf3] transition-colors">Jordan Mielke - Portfolio Website</a>
-      <div class="hidden md:flex items-center space-x-10 font-headline tracking-tight">
+      <a href="index.html" class="text-base sm:text-2xl font-bold tracking-tighter text-[#c3f5ff] font-headline hover:text-[#00daf3] transition-colors">Jordan Mielke - Portfolio Website</a>
+      <div data-nav-links class="hidden md:flex items-center space-x-10 font-headline tracking-tight">
         <a href="index.html"    class="text-slate-400 hover:text-[#c3f5ff] transition-colors duration-300">Home</a>
         <a href="About.html"    class="text-slate-400 hover:text-[#c3f5ff] transition-colors duration-300">Skills</a>
-        <a href="Projects.html" class="text-[#00daf3] border-b-2 border-[#00daf3] pb-1 transition-all duration-300">Projects</a>
+        <a href="Projects.html" aria-current="page" class="text-[#00daf3] border-b-2 border-[#00daf3] pb-1 transition-all duration-300">Projects</a>
       </div>
     </div>
   </nav>
@@ -284,12 +284,12 @@
           <span class="text-primary-fixed-dim font-label text-[10px] tracking-widest uppercase mb-2 block">AI Tool</span>
           <h3 class="text-2xl font-headline font-bold text-on-surface mb-2 group-hover:text-primary-fixed-dim transition-colors">Job Resume Tailor</h3>
           <p class="text-on-surface-variant text-sm font-light leading-relaxed">
-            Search live job listings, upload your resume, and use Claude AI to generate a tailored version matching each specific job description.
+            Paste a job description and get a ready-to-use prompt that has ChatGPT tailor your resume to it, without inventing experience you don't have.
           </p>
           <div class="mt-4 flex gap-2 flex-wrap">
             <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">JavaScript</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Claude API</span>
-            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">File API</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Prompt Design</span>
+            <span class="text-[10px] px-2 py-1 rounded bg-surface-container-high text-outline uppercase tracking-wider font-label">Clipboard API</span>
           </div>
         </div>
       </a>
@@ -304,9 +304,9 @@
       <div class="flex gap-8 font-body">
         <a href="index.html"    class="text-slate-500 hover:text-[#00daf3] transition-colors duration-200">Home</a>
         <a href="About.html"    class="text-slate-500 hover:text-[#00daf3] transition-colors duration-200">Skills</a>
-        <a href="#"             class="text-slate-500 hover:text-[#00daf3] transition-colors duration-200">Contact</a>
+        <a href="https://github.com/jmilkman" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-[#00daf3] transition-colors duration-200">GitHub</a>
       </div>
-      <div class="text-slate-500 opacity-80 uppercase tracking-tighter text-xs font-body">© 2024 JORDAN MIELKE. ALL RIGHTS RESERVED.</div>
+      <div class="text-slate-500 opacity-80 uppercase tracking-tighter text-xs font-body">© 2026 JORDAN MIELKE. ALL RIGHTS RESERVED.</div>
     </div>
   </footer>
 
@@ -332,5 +332,6 @@
     }
   </script>
 
+  <script src="Main/js/nav.js?v=1"></script>
 </body>
 </html>
