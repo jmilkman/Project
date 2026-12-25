@@ -4,6 +4,13 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <title>Skills — Jordan Mielke</title>
+  <meta name="description" content="The skills Jordan Mielke works with, and the projects that show each one."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Skills — Jordan Mielke"/>
+  <meta property="og:description" content="The skills Jordan Mielke works with, and the projects that show each one."/>
+  <meta property="og:url" content="https://jmilkman.github.io/Project/About.html"/>
+  <meta property="og:image" content="https://jmilkman.github.io/Project/Main/img/header-img.png"/>
+  <meta name="twitter:card" content="summary"/>
   <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
@@ -67,26 +74,6 @@
       backdrop-filter: blur(12px);
       border: 1px solid rgba(195,245,255,0.1);
     }
-    .circle-bg {
-      fill: none;
-      stroke: rgba(0,218,243,0.1);
-      stroke-width: 2.5;
-    }
-    .circle-progress {
-      fill: none;
-      stroke: #00daf3;
-      stroke-width: 2.5;
-      stroke-linecap: round;
-      filter: drop-shadow(0 0 8px rgba(0,218,243,0.4));
-      transition: stroke-dasharray 1.2s cubic-bezier(0.4,0,0.2,1);
-    }
-    .ring-svg {
-      display: block;
-      background: transparent;
-      border: none;
-      outline: none;
-      overflow: visible;
-    }
     .dot-grid {
       background-image: radial-gradient(rgba(0,218,243,0.05) 1px, transparent 1px);
       background-size: 40px 40px;
@@ -125,52 +112,55 @@
     <!-- Skills bento grid -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch relative z-10" id="skills-grid">
 
-      <!-- Skill Card 1 -->
-      <div class="neural-glass p-8 rounded-xl flex flex-col items-center text-center group hover:scale-[1.02] transition-transform duration-500">
-        <div class="relative w-48 h-48 mb-8">
-          <svg class="ring-svg w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-            <path class="circle-bg"       d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-            <path class="circle-progress" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100" data-value="90"/>
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span class="text-4xl font-headline font-bold text-primary counter" data-target="90">0%</span>
-            <span class="text-[10px] tracking-widest text-outline uppercase font-label">Stability</span>
-          </div>
-        </div>
-        <h3 class="text-xl font-headline font-bold mb-4 text-on-surface group-hover:text-primary transition-colors">Technical Support &amp; Troubleshooting</h3>
+      <div class="neural-glass p-8 rounded-xl flex flex-col">
+        <span class="material-symbols-outlined text-primary-fixed-dim mb-6" style="font-size:40px" aria-hidden="true">build</span>
+        <h2 class="text-xl font-headline font-bold mb-4 text-on-surface">Technical Support &amp; Troubleshooting</h2>
         <p class="text-sm text-on-surface-variant leading-relaxed font-body">Diagnosing and resolving software issues across the stack, from debugging application logic to tracking down system-level problems.</p>
+        <h3 class="mt-8 pt-6 border-t border-outline-variant/30 mb-4 text-xs font-label font-bold tracking-widest uppercase text-outline">Where I've used it</h3>
+        <ul class="space-y-4 text-sm leading-relaxed font-body">
+          <li>
+            <a href="Projects.html#climate-watch" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Climate Watch</a>
+            <span class="block mt-1 text-on-surface-variant">Fixed ZIP code search, forecast and error-handling bugs.</span>
+          </li>
+          <li>
+            <a href="Projects/guessthesong/guessthesong.html" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Guess The Song</a>
+            <span class="block mt-1 text-on-surface-variant">Closed ways to cheat and fixed layout problems on phones.</span>
+          </li>
+        </ul>
       </div>
 
-      <!-- Skill Card 2 -->
-      <div class="neural-glass p-8 rounded-xl flex flex-col items-center text-center group hover:scale-[1.02] transition-transform duration-500">
-        <div class="relative w-48 h-48 mb-8">
-          <svg class="ring-svg w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-            <path class="circle-bg"       d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-            <path class="circle-progress" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100" data-value="80"/>
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span class="text-4xl font-headline font-bold text-primary counter" data-target="80">0%</span>
-            <span class="text-[10px] tracking-widest text-outline uppercase font-label">Efficiency</span>
-          </div>
-        </div>
-        <h3 class="text-xl font-headline font-bold mb-4 text-on-surface group-hover:text-primary transition-colors">Scripting &amp; Automation</h3>
+      <div class="neural-glass p-8 rounded-xl flex flex-col">
+        <span class="material-symbols-outlined text-primary-fixed-dim mb-6" style="font-size:40px" aria-hidden="true">terminal</span>
+        <h2 class="text-xl font-headline font-bold mb-4 text-on-surface">Scripting &amp; Automation</h2>
         <p class="text-sm text-on-surface-variant leading-relaxed font-body">Writing Python and shell scripts to automate repetitive tasks and streamline development workflows.</p>
+        <h3 class="mt-8 pt-6 border-t border-outline-variant/30 mb-4 text-xs font-label font-bold tracking-widest uppercase text-outline">Where I've used it</h3>
+        <ul class="space-y-4 text-sm leading-relaxed font-body">
+          <li>
+            <a href="Projects.html#agent-village" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Agent Village</a>
+            <span class="block mt-1 text-on-surface-variant">Tracks running coding agents and sends them commands from one page.</span>
+          </li>
+          <li>
+            <a href="Projects/guessthesong/guessthesong.html" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Guess The Song</a>
+            <span class="block mt-1 text-on-surface-variant">A Node.js script collects the audio previews for the whole playlist.</span>
+          </li>
+        </ul>
       </div>
 
-      <!-- Skill Card 3 -->
-      <div class="neural-glass p-8 rounded-xl flex flex-col items-center text-center group hover:scale-[1.02] transition-transform duration-500">
-        <div class="relative w-48 h-48 mb-8">
-          <svg class="ring-svg w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-            <path class="circle-bg"       d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-            <path class="circle-progress" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100" data-value="80"/>
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span class="text-4xl font-headline font-bold text-primary counter" data-target="80">0%</span>
-            <span class="text-[10px] tracking-widest text-outline uppercase font-label">Velocity</span>
-          </div>
-        </div>
-        <h3 class="text-xl font-headline font-bold mb-4 text-on-surface group-hover:text-primary transition-colors">Software Development</h3>
+      <div class="neural-glass p-8 rounded-xl flex flex-col">
+        <span class="material-symbols-outlined text-primary-fixed-dim mb-6" style="font-size:40px" aria-hidden="true">code</span>
+        <h2 class="text-xl font-headline font-bold mb-4 text-on-surface">Software Development</h2>
         <p class="text-sm text-on-surface-variant leading-relaxed font-body">Building full-stack applications with a focus on clean code, maintainability, and security best practices.</p>
+        <h3 class="mt-8 pt-6 border-t border-outline-variant/30 mb-4 text-xs font-label font-bold tracking-widest uppercase text-outline">Where I've used it</h3>
+        <ul class="space-y-4 text-sm leading-relaxed font-body">
+          <li>
+            <a href="Projects.html#pams" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Pantry Management System</a>
+            <span class="block mt-1 text-on-surface-variant">React front end with a Python and Flask API.</span>
+          </li>
+          <li>
+            <a href="Projects/guessthesong/guessthesong.html" class="text-primary-fixed-dim font-medium hover:text-primary underline underline-offset-4 decoration-primary-fixed-dim/30">Guess The Song</a>
+            <span class="block mt-1 text-on-surface-variant">Browser game with a serverless API and a database-backed leaderboard.</span>
+          </li>
+        </ul>
       </div>
 
     </div>
@@ -201,35 +191,6 @@
       <div class="text-slate-500 text-xs font-body tracking-wide">© 2026 JORDAN MIELKE. ALL RIGHTS RESERVED.</div>
     </div>
   </footer>
-
-  <script>
-    // Animate circular progress rings on load
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const card = entry.target;
-
-        // Animate SVG ring
-        const ring = card.querySelector('.circle-progress');
-        const target = parseInt(ring.dataset.value);
-        ring.style.strokeDasharray = `${target}, 100`;
-
-        // Animate counter text
-        const counter = card.querySelector('.counter');
-        let current = 0;
-        const step = target / 60;
-        const tick = setInterval(() => {
-          current = Math.min(current + step, target);
-          counter.textContent = Math.round(current) + '%';
-          if (current >= target) clearInterval(tick);
-        }, 16);
-
-        observer.unobserve(card);
-      });
-    }, { threshold: 0.3 });
-
-    document.querySelectorAll('#skills-grid > div').forEach(card => observer.observe(card));
-  </script>
 
   <script src="Main/js/nav.js?v=1"></script>
 </body>

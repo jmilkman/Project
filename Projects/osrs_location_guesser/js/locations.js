@@ -1,5 +1,5 @@
 // OSRS Location Guesser — Location Data
-// x, y: normalized (0–1) coordinates on osrs_map.png, measured from top-left
+// x, y: normalized (0–1) coordinates on osrs_map.webp, measured from top-left
 // image: path relative to osrs_location_guesser/ directory, or null (→ canvas crop fallback)
 // cropZoom: fraction of map width to crop (smaller = more zoomed in for canvas crops)
 
@@ -7,7 +7,7 @@ const LOCATIONS = [
   {
     id: 'grand_exchange',
     name: 'Grand Exchange',
-    image: 'img/GE_picture.png',
+    image: 'img/GE_picture.webp',
     hint: 'The busiest trading hub in all of Gielinor, just north-west of Varrock.',
     x: 0.7176,
     y: 0.3391,
@@ -16,7 +16,7 @@ const LOCATIONS = [
   {
     id: 'east_varrock',
     name: 'East Varrock',
-    image: 'img/east_varrock.png',
+    image: 'img/east_varrock.webp',
     hint: 'The eastern district of Varrock, known for its bustling market and historic architecture.',
     x: 0.7514,
     y: 0.3730,
@@ -25,7 +25,7 @@ const LOCATIONS = [
   {
     id: 'lumber_yard',
     name: 'Lumber Yard',
-    image: 'img/lumber_yard.png',
+    image: 'img/lumber_yard.webp',
     hint: 'A bustling area filled with trees and lumberjacks, located near the edge of Varrock.',
     x: 0.7678,
     y: 0.3261,
@@ -34,7 +34,7 @@ const LOCATIONS = [
   {
     id: 'goblin_village',
     name: 'Goblin Village',
-    image: 'img/goblin_village.png',
+    image: 'img/goblin_village.webp',
     hint: 'A small settlement inhabited by goblins, located just west of the Grand Exchange.',
     x: 0.6503,
     y: 0.3269,
@@ -43,7 +43,7 @@ const LOCATIONS = [
   {
     id: 'draynor_village',
     name: 'Draynor Village',
-    image: 'img/draynor_village.png',
+    image: 'img/draynor_village.webp',
     hint: 'A quiet village located south of Edgeville.',
     x: 0.6920,
     y: 0.4549,
@@ -52,7 +52,7 @@ const LOCATIONS = [
   {
     id: 'draynor_manor',
     name: 'Draynor Manor',
-    image: 'img/draynor_manor.png',
+    image: 'img/draynor_manor.webp',
     hint: 'A grand estate located on the outskirts of Draynor Village.',
     x: 0.6994,
     y: 0.4008,
@@ -61,7 +61,7 @@ const LOCATIONS = [
   {
     id: 'lumbridge_castle',
     name: 'Lumbridge Castle',
-    image: 'img/lumbridge.png',
+    image: 'img/lumbridge.webp',
     hint: 'A majestic castle located in the heart of Lumbridge.',
     x: 0.7338,
     y: 0.4626,
@@ -70,7 +70,7 @@ const LOCATIONS = [
   {
     id: 'wizard_tower',
     name: 'Wizard Tower',
-    image: 'img/wizard_tower.png',
+    image: 'img/wizard_tower.webp',
     hint: 'A tall tower where wizards practice their magic.',
     x: 0.7004,
     y: 0.4888,
@@ -79,7 +79,7 @@ const LOCATIONS = [
   {
     id: 'shantay_pass',
     name: 'Shantay Pass',
-    image: 'img/shantay_pass.png',
+    image: 'img/shantay_pass.webp',
     hint: 'A narrow pass through the desert, guarded by the Shantay guards.',
     x: 0.7629,
     y: 0.5081,
@@ -88,7 +88,7 @@ const LOCATIONS = [
   {
     id: 'mage_training',
     name: 'Mage Training Arena',
-    image: 'img/mage_training.png',
+    image: 'img/mage_training.webp',
     hint: 'A training ground for aspiring mages, located in the heart of the city.',
     x: 0.7824,
     y: 0.4260,
@@ -97,7 +97,7 @@ const LOCATIONS = [
   {
     id: 'wildy_mines',
     name: 'Wildy Mines',
-    image: 'img/wildy_mines.png',
+    image: 'img/wildy_mines.webp',
     hint: 'A dangerous area filled with dangerous creatures and valuable minerals.',
     x: 0.6701,
     y: 0.2910,
@@ -106,7 +106,7 @@ const LOCATIONS = [
   {
     id: 'barbarian_village',
     name: 'Barbarian Village',
-    image: 'img/barbarian_village.png',
+    image: 'img/barbarian_village.webp',
     hint: 'A primitive settlement inhabited by barbarians, located in the wilderness.',
     x: 0.6905,
     y: 0.3690,
@@ -115,7 +115,7 @@ const LOCATIONS = [
   {
     id: 'body_altar',
     name: 'Body Altar',
-    image: 'img/body_altar.png',
+    image: 'img/body_altar.webp',
     hint: 'A sacred site dedicated to the worship of the Body god.',
     x: 0.6817,
     y: 0.3600,
@@ -124,7 +124,7 @@ const LOCATIONS = [
   {
     id: 'dwarven_mine',
     name: 'Dwarven Mine',
-    image: 'img/dwarven_mine.png',
+    image: 'img/dwarven_mine.webp',
     hint: 'A vast underground mine where dwarves extract precious ores.',
     x: 0.6694,
     y: 0.3559,
@@ -133,7 +133,7 @@ const LOCATIONS = [
   {
     id: 'falador',
     name: 'Falador',
-    image: 'img/falador.png',
+    image: 'img/falador.webp',
     hint: 'A bustling town located in the center of Gielinor.',
     x: 0.6526,
     y: 0.4096,
@@ -142,7 +142,7 @@ const LOCATIONS = [
   {
     id: 'port_sarim',
     name: 'Port Sarim',
-    image: 'img/port_sarim.png',
+    image: 'img/port_sarim.webp',
     hint: 'A busy port town located on the coast of Gielinor.',
     x: 0.6806,
     y: 0.4549,
@@ -151,7 +151,7 @@ const LOCATIONS = [
   {
     id: 'mudskipper',
     name: 'Mudskipper',
-    image: 'img/mudskipper.png',
+    image: 'img/mudskipper.webp',
     hint: 'A small fishing village located on the coast of Gielinor.',
     x: 0.6628,
     y: 0.4961,
@@ -160,7 +160,7 @@ const LOCATIONS = [
   {
     id: 'rimmington',
     name: 'Rimmington',
-    image: 'img/rimmington.png',
+    image: 'img/rimmington.webp',
     hint: 'A peaceful town located in the countryside of Gielinor.',
     x: 0.6493,
     y: 0.4650,
@@ -169,7 +169,7 @@ const LOCATIONS = [
   {
     id: 'crafting_guild',
     name: 'Crafting Guild',
-    image: 'img/crafting_guild.png',
+    image: 'img/crafting_guild.webp',
     hint: 'A guild where skilled craftsmen train and work.',
     x: 0.6426,
     y: 0.4292,
@@ -178,7 +178,7 @@ const LOCATIONS = [
   {
     id: 'lumbridge_swamp',
     name: 'Lumbridge Swamp',
-    image: 'img/lumbridge_swamp.png',
+    image: 'img/lumbridge_swamp.webp',
     hint: 'A murky swamp located near Lumbridge.',
     x: 0.7283,
     y: 0.4833,
@@ -187,7 +187,7 @@ const LOCATIONS = [
   {
     id: 'lumbridge_fishing',
     name: 'Lumbridge Fishing Spot',
-    image: 'img/lumbridge_fishing.png',
+    image: 'img/lumbridge_fishing.webp',
     hint: 'A popular fishing spot located near Lumbridge.',
     x: 0.7439,
     y: 0.4888,
@@ -196,7 +196,7 @@ const LOCATIONS = [
   {
     id: 'lumbridge_center',
     name: 'Lumbridge Center',
-    image: 'img/lumbridge_center.png',
+    image: 'img/lumbridge_center.webp',
     hint: 'The heart of Lumbridge, where most activities take place.',
     x: 0.7405,
     y: 0.4690,
@@ -205,7 +205,7 @@ const LOCATIONS = [
   {
     id: 'lumbridge_cows',
     name: 'Lumbridge Cows',
-    image: 'img/lumbridge_cows.png',
+    image: 'img/lumbridge_cows.webp',
     hint: 'A peaceful area where cows graze in the countryside of Lumbridge.',
     x: 0.7471,
     y: 0.4360,
@@ -214,7 +214,7 @@ const LOCATIONS = [
   {
     id: 'lumbridge_north',
     name: 'Lumbridge North',
-    image: 'img/lumbridge_north.png',
+    image: 'img/lumbridge_north.webp',
     hint: 'The northern part of Lumbridge, known for its peaceful atmosphere.',
     x: 0.7185,
     y: 0.4291,
@@ -223,7 +223,7 @@ const LOCATIONS = [
   {
     id: 'scorpion_pit',
     name: 'Scorpion Pit',
-    image: 'img/scorpion_pit.png',
+    image: 'img/scorpion_pit.webp',
     hint: 'A dangerous area filled with scorpions and other deadly creatures.',
     x: 0.7405,
     y: 0.1264,
@@ -232,7 +232,7 @@ const LOCATIONS = [
   {
     id: 'lava_dragon',
     name: 'Lava Dragon',
-    image: 'img/lava_dragon.png',
+    image: 'img/lava_dragon.webp',
     hint: 'A fierce dragon that lives in the lava of the volcanic region.',
     x: 0.7262,
     y: 0.1726,
@@ -241,7 +241,7 @@ const LOCATIONS = [
   {
     id: 'obelisk_wildy',
     name: 'Obelisk of the Wildy',
-    image: 'img/obelisk_wildy.png',
+    image: 'img/obelisk_wildy.webp',
     hint: 'A mysterious obelisk located in the wilderness.',
     x: 0.7382,
     y: 0.2551,
@@ -250,7 +250,7 @@ const LOCATIONS = [
   {
     id: 'clan_wars',
     name: 'Clan Wars',
-    image: 'img/clan_wars.png',
+    image: 'img/clan_wars.webp',
     hint: 'A contested area where clans battle for control.',
     x: 0.7082,
     y: 0.2731,
@@ -259,7 +259,7 @@ const LOCATIONS = [
   {
     id: 'wildy_edge',
     name: 'Wildy Edge',
-    image: 'img/wildy_edge.png',
+    image: 'img/wildy_edge.webp',
     hint: 'The edge of the wilderness, a dangerous area filled with hostile creatures.',
     x: 0.7087,
     y: 0.3223,
@@ -268,7 +268,7 @@ const LOCATIONS = [
   {
     id: 'falador_park',
     name: 'Falador Park',
-    image: 'img/falador_park.png',
+    image: 'img/falador_park.webp',
     hint: 'A beautiful park located in the heart of Falador.',
     x: 0.6647,
     y: 0.3864,
