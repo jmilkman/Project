@@ -1,0 +1,15 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "scripts": {
+    "build:css": "npm run css:site && npm run css:games && npm run css:tailor",
+    "css:site": "tailwindcss -c styles/site.config.js -i styles/input.css -o Main/css/site.css --minify",
+    "css:games": "tailwindcss -c styles/music-games.config.js -i styles/input.css -o Main/css/music-games.css --minify",
+    "css:tailor": "tailwindcss -c styles/resume-tailor.config.js -i styles/input.css -o Main/css/resume-tailor.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/container-queries": "0.1.1",
+    "@tailwindcss/forms": "0.5.10",
+    "tailwindcss": "3.4.17"
+  }
+}
